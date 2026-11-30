@@ -1,0 +1,14 @@
+Part 2: 20 instances, solver highs, 1 worker(s), time limit 3600s, stop if one instance takes > 10 min -> /home/user/CAR-T-Supply-Chain/results_part2_pilot
+  [LHS001] N 294, 105,380 plans, NT 122: solving
+  [LHS001] ED_cap (diagnostic)          optimal                     5.8s  E_D 33.5435  cost 4,931,983
+  [LHS001] Baseline-FIFO: 83,985 FIFO constraints
+WARNING: Received unhandled status=<HighsModelStatus.kMemoryLimit: 18> from
+solver HiGHS.
+  [LHS001] Baseline-FIFO                unknown                   512.7s
+  [LHS001] Baseline-MinRisk             optimal                    27.3s  E_D 34.8109  cost 3,744,137
+  [LHS001] PatientAware (eps=34.811)    optimal                     7.6s  E_D 34.8109  cost 3,744,137
+  [LHS001] PatientAware (eps=34.494)    optimal                    26.9s  E_D 34.4938  cost 3,746,366
+  [LHS001] PatientAware (eps=34.177)    optimal                     9.2s  E_D 34.1772  cost 3,759,115
+
+STOP: LHS001 has run for 10.0 minutes (> 10); terminating the run
+no finished instances

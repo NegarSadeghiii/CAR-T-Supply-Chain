@@ -95,6 +95,13 @@ about 250). The Baseline-FIFO model grows with the square of the number of patie
 13,000–348,000 FIFO constraints, and every constraint involves all plans of two patients. See the pilot result in
 `results_part2_pilot/` before starting the full run.
 
+**Pilot result (HiGHS, 12 GB memory cap, this repository's cloud machine):** the pilot stopped on the first instance,
+LHS001 (294 patients, 105,380 plans, 83,985 FIFO constraints), after 10 minutes. `ED_cap` took 6 s and
+Baseline-MinRisk 27 s; the PatientAware levels took 8–27 s each. The Baseline-FIFO solve stopped after 513 s at the
+memory limit without a solution. No instance finished, so the run time per instance and the share set aside are not
+known yet. Details: `results_part2_pilot/pilot_log.txt` and `results_part2_pilot/sizes.csv` (sizes of the first
+20 instances).
+
 ## Part 3 (scenarios)
 
 Base case: ND 41, layout C3 (4, 4, 10), 30% urgent, 1,000 patients per year, Poisson arrivals on days 1–10;
