@@ -1,3 +1,4 @@
 _cache/
 __pycache__/
+*.tmp
 results_doe_smoke/

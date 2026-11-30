@@ -15,6 +15,8 @@ Usage
   python run_doe.py --solver gurobi          # Gurobi through gurobipy (needs a full license)
   python run_doe.py --smoke                  # 2 instances only, written to results_doe_smoke/
   python run_doe.py --tables-only            # rebuild all_runs.csv, tables and checks from the cache
+  python run_doe.py --fix-timeouts           # re-solve, with no time limit, the Baseline-FIFO solves that stopped at
+                                             # the time limit; updates all_runs.csv, checks, plans, cache and tables
   python figures.py                          # trade-off figure, after the run
 Every finished instance is cached in results_doe/_cache/, so an interrupted run resumes where it stopped.
 """
@@ -235,7 +237,7 @@ COLS = ["instance", "ND", "N", "layout", "lines", "urgent_share", "rep", "model"
         "extra cost vs MinRisk (USD)", "extra cost vs MinRisk (%)", "E_D reduction vs MinRisk", "E_D reduction vs MinRisk (%)",
         "cost per protected patient (USD)", "mean wait urgent", "max wait urgent", "mean wait regular", "max wait regular",
         "non-nearest assignments", "max TRT", "solve_s", "C* (stage a)", "stage a gap", "n_plans", "n_fifo_constraints",
-        "NT", "n_urgent"]
+        "NT", "n_urgent", "note"]
 
 
 def collect(keys, out_dir):
@@ -288,6 +290,85 @@ def report(results, out_dir, n_expected):
         print(bad.to_string(index=False))
 
 
+def fix_timeouts(out_dir, solver, threads):
+    """Re-solve with no time limit every Baseline-FIFO row of all_runs.csv whose status starts with 'time limit'.
+    Works from all_runs.csv (the cache is used and updated too when it exists)."""
+    runs_path = out_dir / "all_runs.csv"
+    if not runs_path.exists():
+        sys.exit(f"{runs_path} not found: run the experiment first (python run_doe.py ...)")
+    ALL = pd.read_csv(runs_path)
+    if "note" not in ALL:
+        ALL["note"] = ""
+    ALL["note"] = ALL["note"].fillna("").astype(object)
+    todo = ALL[(ALL.model == "Baseline-FIFO") & ALL.status.str.startswith("time limit")]
+    print(f"{len(todo)} Baseline-FIFO solve(s) stopped at the time limit in {runs_path}")
+    if todo.empty:
+        return
+    print(todo[["instance", "status", "mip_gap", "solve_s"]].to_string(index=False))
+    chk_path, plans_path = out_dir / "checks.csv", out_dir / "all_plans.csv.gz"
+    CHK = pd.read_csv(chk_path) if chk_path.exists() else pd.DataFrame(columns=["instance", "model", "check", "result", "note"])
+    PL = pd.read_csv(plans_path) if plans_path.exists() else None
+    for idx, row in todo.iterrows():
+        key = (int(row.ND), int(row.N), row.layout, float(row.urgent_share), int(row.rep))
+        name = instance_name(key)
+        print(f"\n{name}: Baseline-FIFO, no time limit ...", flush=True)
+        d = I.make_data(str(out_dir), *key)
+        plans = M.enumerate_plans(d)
+        mf = M.build_model(d, plans, fifo=True)
+        s = M.solve(M.new_solver(solver, None, threads), mf)
+        print(f"  {s['status']}  objective {s['objective']:,.2f}  gap {s['mip_gap']:.2e}  {s['solve_s']:,.1f}s "
+              f"(before: {row.status}, gap {row.mip_gap:.2e}, {row.solve_s:.1f}s)")
+        new = dict(status=s["status"], objective=s["objective"], best_bound=s["best_bound"], mip_gap=s["mip_gap"],
+                   solve_s=s["solve_s"], note=f"re-solved without time limit (was: {row.status}, gap {row.mip_gap:.2e}, "
+                                               f"{row.solve_s:.1f}s, cost {row.cost:,.2f})")
+        new_checks = [dict(instance=name, model="Baseline-FIFO", check="solve optimal or logged",
+                           result="PASS" if s["status"] == "optimal" else f"LOGGED ({s['status']}, gap {s['mip_gap']:.2e})", note="")]
+        tab = None
+        if s["has_solution"]:
+            tab = M.plan_table(d, plans, mf)
+            new.update(M.plan_metrics(tab))
+            new_checks += [dict(instance=name, model="Baseline-FIFO", check=c, result="PASS" if ok else "FAIL", note="")
+                           for c, ok in M.check_plan(d, plans, tab, mf, fifo=True).items()]
+            mr = ALL[(ALL.instance == name) & (ALL.model == "Baseline-MinRisk")]
+            if len(mr) and pd.notna(mr.cost.iloc[0]):
+                new_checks.append(dict(instance=name, model="Baseline-MinRisk", check="Baseline-MinRisk cost <= Baseline-FIFO cost",
+                                       result="PASS" if mr.cost.iloc[0] <= new["cost"] + 1e-6 else "FAIL",
+                                       note=f"{mr.cost.iloc[0]:,.2f} vs {new['cost']:,.2f}"))
+        for c, v in new.items():
+            if c not in ALL:
+                ALL[c] = np.nan
+            ALL.at[idx, c] = v
+        drop = (CHK.instance == name) & ((CHK.model == "Baseline-FIFO") |
+                                         (CHK.check == "Baseline-MinRisk cost <= Baseline-FIFO cost"))
+        CHK = pd.concat([CHK[~drop], pd.DataFrame(new_checks)], ignore_index=True)
+        if PL is not None and tab is not None:
+            PL = pd.concat([PL[~((PL.instance == name) & (PL.model == "Baseline-FIFO"))],
+                            tab.assign(instance=name, model="Baseline-FIFO")], ignore_index=True)
+        cache = out_dir / "_cache" / f"{name}.pkl"
+        if cache.exists():                                   # keep the cache consistent with the CSV files
+            with open(cache, "rb") as fh:
+                res = pickle.load(fh)
+            for r_ in res["rows"]:
+                if r_["model"] == "Baseline-FIFO":
+                    r_.update(new)
+            res["checks"] = [c for c in res["checks"] if not (c["model"] == "Baseline-FIFO" or
+                                                              c["check"] == "Baseline-MinRisk cost <= Baseline-FIFO cost")] + new_checks
+            if tab is not None and len(res["plans"]):
+                res["plans"] = pd.concat([res["plans"][res["plans"].model != "Baseline-FIFO"],
+                                          tab.assign(instance=name, model="Baseline-FIFO")], ignore_index=True)
+            with open(cache, "wb") as fh:
+                pickle.dump(res, fh)
+    ALL.to_csv(runs_path, index=False)
+    CHK.to_csv(chk_path, index=False)
+    if PL is not None:
+        PL.to_csv(plans_path, index=False, compression="gzip")
+    make_tables(ALL, out_dir)
+    print(f"\nupdated {runs_path.name}, {chk_path.name}" + (f", {plans_path.name}" if PL is not None else "")
+          + " and the tables")
+    left = ALL[(ALL.model == "Baseline-FIFO") & ALL.status.str.startswith("time limit")]
+    print(f"Baseline-FIFO solves still at the time limit: {len(left)}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--solver", choices=["highs", "gurobi"], default="highs")
@@ -298,12 +379,17 @@ def main():
     ap.add_argument("--smoke", action="store_true", help="2 instances only (base case r1 and the largest, ND52 N60 C4 30%% r1)")
     ap.add_argument("--tables-only", action="store_true", help="no solving: rebuild outputs from the cache")
     ap.add_argument("--rerun", action="store_true", help="ignore and overwrite the cache")
+    ap.add_argument("--fix-timeouts", action="store_true",
+                    help="re-solve, with no time limit, the Baseline-FIFO solves that stopped at the time limit")
     args = ap.parse_args()
 
     out_dir = Path(args.out) if args.out else (ROOT / "results_doe_smoke" if args.smoke else OUT_DIR)
     (out_dir / "_cache").mkdir(parents=True, exist_ok=True)
     I.write_instances(out_dir)                       # the 20 patient lists (kept if they already exist)
     keys = SMOKE_KEYS if args.smoke else KEYS
+    if args.fix_timeouts:
+        fix_timeouts(out_dir, args.solver, args.threads or 0)
+        return
     if args.tables_only:
         report(collect(keys, out_dir), out_dir, len(keys))
         return

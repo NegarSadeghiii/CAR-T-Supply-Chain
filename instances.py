@@ -1,4 +1,4 @@
-"""Fixed network data and DOE instance generation (same logic as the earlier lambda-based DOE).
+"""Fixed network data and instance generation (Part 1: same factors, seeds and urgent sets as the earlier DOE).
 
 Network (read-only, data_only=True) from the Houston 4 / T_MFE 7 workbook CART_instance_30patients_cap4.xlsx:
 hospitals c1..c10, facilities m1 Philadelphia, m2 Houston, m3 Los Angeles, transport times and unit costs,
@@ -14,6 +14,10 @@ this order:
      the 20% set, which is inside the 30% set.
 Patients are numbered p1..pN by collection day (ties in generation order); the number only breaks FIFO ties.
 The same patients are used for every ND, capacity layout and urgent share with that N and r.
+
+Parts 2 and 3 use continuous arrivals instead (functions daily_rates, generate_poisson and make_data_continuous,
+ported from branch pilot-continuous-arrivals): Poisson arrivals on every day of an arrival period of any length,
+with a day-by-day rate vector (used for the demand surge).
 """
 import functools
 import os
@@ -35,6 +39,7 @@ SHARES = [0.10, 0.20, 0.30]                                       # D: urgent sh
 REPS = list(range(1, 11))
 COLLECTION_DAYS = 10
 REGION_SHARE = {"East": 0.60, "Central": 0.13}                    # West = the rest
+REGION_SHARES_ALL = {"East": 0.60, "Central": 0.13, "West": 0.27}  # the same shares, as probabilities (Parts 2 and 3)
 DEMAND_WEIGHT = {"Boston": 24, "New York": 29, "Philadelphia": 14, "Baltimore": 23, "Durham": 12, "Chicago": 14,
                  "Houston": 14, "Denver": 30, "Los Angeles": 37, "Palo Alto": 28}
 pnum = lambda p: int(p[1:])
@@ -92,6 +97,7 @@ def load_base(path=str(BASE_WORKBOOK)):
     b["PI"] = pi
     b["NEAREST"] = {c: min(b["M"], key=lambda m: b["DIST1"][c, m]) for c in b["C"]}
     b["CITY_SHORT"] = {c: b["CITY"][c].split(",")[0] for c in b["C"]}
+    b["CITY_SHORT_M"] = {m: b["M_CITY"][m].split(",")[0] for m in b["M"]}
     assert set(DEMAND_WEIGHT) == set(b["CITY_SHORT"].values())
     return b
 
@@ -161,3 +167,83 @@ def make_data(out_dir, ND, N, layout, share, r):
              HOSP=dict(zip(pat.p, pat.hospital)), G=dict(zip(pat.p, pat[gcol])))
     d["ORDER"] = sorted(d["P"], key=lambda p: (d["A"][p], pnum(p)))     # FIFO order: collection day, then index
     return d
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# Continuous arrivals (Parts 2 and 3). Ported from branch pilot-continuous-arrivals (pilot_continuous/instances.py).
+# ----------------------------------------------------------------------------------------------------------------
+def daily_rates(D, annual_demand, surge_factor=1.0, surge_start=None, surge_end=None):
+    """Arrival rate (patients/day) for each day 1..D: annual_demand / 365, multiplied by surge_factor on days
+    surge_start..surge_end (inclusive)."""
+    base = annual_demand / 365.0
+    rate = {d: base for d in range(1, D + 1)}
+    if surge_start is not None:
+        for d in range(surge_start, min(surge_end, D) + 1):
+            rate[d] = base * surge_factor
+    return rate
+
+
+def generate_poisson(D, rate, urgent_share, seed, region_shares=REGION_SHARES_ALL):
+    """Poisson arrivals over collection days 1..D.
+
+    One numpy.random.default_rng(seed) stream, drawn day by day: the number of new patients on day d is
+    Poisson(rate[d]); then for each new patient, in turn, its region (independent draw with region_shares) and its
+    hospital within the region (probability proportional to the demand weights). After the last day, one random
+    permutation of the patients; the urgent patients are the first round(urgent_share * N) of it (as in Part 1).
+    Patients are numbered p1, p2, ... in generation order, which is also collection-day order.
+    """
+    base = load_base()
+    rng = np.random.default_rng(seed)
+    regions = list(region_shares)
+    reg_p = np.array([region_shares[r] for r in regions], float)
+    assert abs(reg_p.sum() - 1) < 1e-9, "region shares must sum to 1"
+    sites_of = {r: [c for c in base["C"] if base["REGION"][c] == r] for r in regions}
+    w_of = {r: np.array([DEMAND_WEIGHT[base["CITY_SHORT"][c]] for c in sites_of[r]], float) for r in regions}
+    rows = []
+    for d in range(1, D + 1):
+        for _ in range(int(rng.poisson(rate[d]))):
+            reg = regions[rng.choice(len(regions), p=reg_p)]
+            site = sites_of[reg][rng.choice(len(sites_of[reg]), p=w_of[reg] / w_of[reg].sum())]
+            rows.append({"collection day": d, "site": site, "hospital": base["PAIRED_H"][site], "city": base["CITY"][site],
+                         "region": reg})
+    df = pd.DataFrame(rows, columns=["collection day", "site", "hospital", "city", "region"])
+    n = len(df)
+    rank = np.empty(n, int)
+    rank[rng.permutation(n)] = np.arange(n)
+    df["class"] = np.where(rank < round(urgent_share * n), "U", "R")
+    df.insert(0, "p", [f"p{i}" for i in range(1, n + 1)])
+    return df
+
+
+def make_data_continuous(pat, ND, lines, fcap_day=None, delay1=None, delay2=None):
+    """Model data for a continuous-arrival instance. Horizon NT = last collection day + ND + 2.
+    fcap_day: {(m, day): lines} overrides the lines of facility m on that day (line outage).
+    delay1 / delay2: {(c, m): days} / {(m, h): days} added to the outbound / return transport time."""
+    base = load_base()
+    d = dict(base)
+    last = int(pat["collection day"].max()) if len(pat) else 0
+    d.update(ND=int(ND), NT=last + int(ND) + 2, FCAP=dict(zip(base["M"], [int(x) for x in lines])),
+             P=list(pat.p), A=dict(zip(pat.p, pat["collection day"].astype(int))), SITE=dict(zip(pat.p, pat.site)),
+             HOSP=dict(zip(pat.p, pat.hospital)), G=dict(zip(pat.p, pat["class"])))
+    if fcap_day:
+        d["FCAP_DAY"] = dict(fcap_day)
+    if delay1:
+        d["DELAY1"] = dict(delay1)
+    if delay2:
+        d["DELAY2"] = dict(delay2)
+    d["ORDER"] = sorted(d["P"], key=lambda p: (d["A"][p], pnum(p)))
+    return d
+
+
+def facility_loads(pat, lines, D):
+    """Load of each facility: patients per day whose nearest facility (by distance) it is x T_MFE / its lines;
+    overall load: patients per day x T_MFE / total lines."""
+    base = load_base()
+    lines = dict(zip(base["M"], [int(x) for x in lines]))
+    T = base["T_MFE"]
+    out = {"load overall": len(pat) / D * T / sum(lines.values())}
+    nearest = pat.site.map(base["NEAREST"]) if len(pat) else pd.Series(dtype=str)
+    for m in base["M"]:
+        out[f"load {m} {base['CITY_SHORT_M'][m]}"] = (nearest == m).sum() / D * T / lines[m]
+    out["load busiest facility"] = max(out[f"load {m} {base['CITY_SHORT_M'][m]}"] for m in base["M"])
+    return out
