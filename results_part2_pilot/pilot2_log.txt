@@ -1,0 +1,84 @@
+Part 2: 20 instances, solver highs, 1 worker(s), time limit 3600s, Baseline-FIFO off, stop if one instance takes > 10 min -> /home/user/CAR-T-Supply-Chain/results_part2_pilot
+  [LHS001] N 294, 105,380 plans, NT 122: solving
+  [LHS001] ED_cap (diagnostic)          optimal                     6.5s  E_D 33.5435  cost 4,931,983
+  [LHS001] Baseline-MinRisk             optimal                    22.9s  E_D 34.8109  cost 3,744,137
+  [LHS001] PatientAware (eps=34.811)    optimal                     6.5s  E_D 34.8109  cost 3,744,137
+  [LHS001] PatientAware (eps=34.494)    optimal                    22.2s  E_D 34.4938  cost 3,746,366
+  [LHS001] PatientAware (eps=34.177)    optimal                     7.1s  E_D 34.1772  cost 3,759,115
+  [LHS001] PatientAware (eps=33.860)    optimal                    12.8s  E_D 33.8586  cost 3,796,429
+  [LHS001] PatientAware (eps=33.543)    optimal                     5.7s  E_D 33.5435  cost 4,020,283
+[  1/20] LHS001: done in 91.1s, peak memory 0.78 GB  (elapsed 91s)
+  [LHS002] N 492, 211,772 plans, NT 117: solving
+  [LHS002] ED_cap (diagnostic)          optimal                    14.3s  E_D 62.4624  cost 9,078,823
+  [LHS002] Baseline-MinRisk             optimal                    81.8s  E_D 65.7833  cost 6,580,941
+  [LHS002] PatientAware (eps=65.783)    optimal                    20.9s  E_D 65.7833  cost 6,580,941
+  [LHS002] PatientAware (eps=64.953)    optimal                    35.2s  E_D 64.9529  cost 6,584,608
+  [LHS002] PatientAware (eps=64.123)    optimal                    58.2s  E_D 64.1186  cost 6,611,819
+  [LHS002] PatientAware (eps=63.293)    optimal                    19.5s  E_D 63.2915  cost 6,756,747
+  [LHS002] PatientAware (eps=62.462)    optimal                    18.9s  E_D 62.4624  cost 7,372,429
+[  2/20] LHS002: done in 262.2s, peak memory 1.56 GB  (elapsed 353s)
+  [LHS003] N 252, 81,320 plans, NT 101: solving
+  [LHS003] ED_cap (diagnostic)          optimal                     4.4s  E_D 32.6503  cost 4,360,852
+  [LHS003] Baseline-MinRisk             optimal                    19.4s  E_D 36.6687  cost 3,340,755
+  [LHS003] PatientAware (eps=36.669)    optimal                     5.2s  E_D 36.6687  cost 3,340,755
+  [LHS003] PatientAware (eps=35.664)    optimal                     4.6s  E_D 35.6568  cost 3,346,602
+  [LHS003] PatientAware (eps=34.659)    optimal                     6.2s  E_D 34.6593  cost 3,371,081
+  [LHS003] PatientAware (eps=33.655)    optimal                    42.0s  E_D 33.6549  cost 3,486,318
+  [LHS003] PatientAware (eps=32.650)    optimal                     4.8s  E_D 32.6503  cost 3,879,288
+[  3/20] LHS003: done in 93.1s, peak memory 0.65 GB  (elapsed 446s)
+  [LHS004] N 287, 140,792 plans, NT 132: solving
+  [LHS004] ED_cap (diagnostic)          optimal                     7.8s  E_D 30.0267  cost 3,900,620
+  [LHS004] Baseline-MinRisk             optimal                    37.7s  E_D 30.3352  cost 3,439,900
+  [LHS004] PatientAware (eps=30.335)    optimal                    11.0s  E_D 30.3352  cost 3,439,900
+  [LHS004] PatientAware (eps=30.258)    optimal                    14.0s  E_D 30.2537  cost 3,446,452
+  [LHS004] PatientAware (eps=30.181)    optimal                     9.4s  E_D 30.1773  cost 3,457,372
+  [LHS004] PatientAware (eps=30.104)    optimal                    10.1s  E_D 30.1018  cost 3,468,292
+  [LHS004] PatientAware (eps=30.027)    optimal                     9.2s  E_D 30.0267  cost 3,479,212
+[  4/20] LHS004: done in 109.1s, peak memory 0.99 GB  (elapsed 556s)
+  [LHS005] N 215, 97,720 plans, NT 87: solving
+  [LHS005] ED_cap (diagnostic)          optimal                     4.8s  E_D 47.6796  cost 4,203,220
+  [LHS005] Baseline-MinRisk             optimal                    20.2s  E_D 48.7577  cost 3,331,931
+  [LHS005] PatientAware (eps=48.758)    optimal                     6.3s  E_D 48.7577  cost 3,331,931
+  [LHS005] PatientAware (eps=48.488)    optimal                    81.4s  E_D 48.4882  cost 3,335,049
+  [LHS005] PatientAware (eps=48.219)    optimal                    31.5s  E_D 48.2187  cost 3,342,013
+
+STOP: LHS005 has run for 10.0 minutes (> 10); terminating the run (peak memory so far 1.13 GB)
+
+====================================================================================================
+4 of 20 instances finished -> /home/user/CAR-T-Supply-Chain/results_part2_pilot
+instance   N  ND  arrival_days  lines_Philadelphia  lines_Houston  lines_Los Angeles  load busiest facility  set_aside  seconds  peak_memory_GB  solves not optimal  E_D reduction at strictest eps (%)
+  LHS001 294  48            72                  10             31                 31                   1.75      False    88.90            0.78                   0                                3.64
+  LHS002 492  54            61                  10             31                 31                   3.44      False   259.29            1.56                   0                                5.05
+  LHS003 252  45            54                  10              4                 31                   2.06      False    90.88            0.65                   0                               10.96
+  LHS004 287  59            71                  31             10                 31                   0.51      False   106.52            0.99                   0                                1.02
+
+run time per instance: mean 136.4s, median 98.7s, max 259.3s (LHS002)
+
+run time per model (s; Baseline-MinRisk = both of its solves):
+                               count  mean  median  max
+model_type                                             
+Baseline-MinRisk                   4  40.4    30.3 81.8
+ED_cap (diagnostic)                4   8.2     7.1 14.3
+PatientAware (each eps level)     20  16.2    10.5 58.2
+
+largest instance: LHS002 with N = 492 patients (211,772 plans), 259.3s, peak memory 1.56 GB
+peak memory over all instances: 1.56 GB (LHS002)
+set aside: 0 of 4 (0%)
+
+CHECKS (checks.csv)
+r                                                                                 PASS
+check                                                                                 
+E_D <= epsilon                                                                      20
+E_D recomputed = solver value (1e-6)                                                28
+PatientAware at eps=ED_minrisk has the cost of Baseline-MinRisk (limit inactive)     4
+TRT <= ND                                                                           28
+along the eps levels E_D falls (does not rise)                                       4
+along the eps levels cost rises (does not fall)                                      4
+capacity respected                                                                  28
+every plan admissible                                                               28
+one plan per patient                                                                28
+solve optimal or logged                                                             28
+
+0 FAIL, 0 LOGGED, 200 PASS
+
+Run stopped: LHS005 exceeded the per-instance limit; instances after it were not run.

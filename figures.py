@@ -306,12 +306,13 @@ def fig6(p3, out):
         bar(ax, i - w / 2 - 0.015, get("50", s), c50, "aware", w, label="PatientAware, 50% level" if i == 0 else None)
         bar(ax, i + w / 2 + 0.015, get("strict", s), col, "aware", w, label="PatientAware, strictest ε" if i == 0 else None)
     first_ref = next((i for i, s in enumerate(scen) if s in SURGE_BLOCK), len(scen))
-    blocks = [("Base case", 0, first_ref, "base case value"), ("30-day arrivals, no surge", first_ref, len(scen), "30-day reference value")]
-    for ref, lo, hi, lab in blocks:
+    blocks = [("Base case", 0, first_ref, "base case value", "--"),
+              ("30-day arrivals, no surge", first_ref, len(scen), "30-day reference value", ":")]
+    for ref, lo, hi, lab, ls in blocks:
         if ref not in scen or hi <= lo:
             continue
         for lvl, c in (("50", c50), ("strict", col)):
-            ax.hlines(get(lvl, ref).mean(), lo - 0.5, hi - 0.5, colors=c, linestyles="--", linewidth=1.1, zorder=1,
+            ax.hlines(get(lvl, ref).mean(), lo - 0.5, hi - 0.5, colors=c, linestyles=ls, linewidth=1.3, zorder=1,
                       label=f"{lab}, {'50% level' if lvl == '50' else 'strictest ε'}")
     if 0 < first_ref < len(scen):
         ax.axvline(first_ref - 0.5, color="#c9c7c1", lw=0.8, zorder=0)

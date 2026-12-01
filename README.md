@@ -102,7 +102,29 @@ Outputs:
 about 250). With Baseline-FIFO, the first 20 design points would need 13,000–348,000 FIFO constraints
 (`results_part2_pilot/sizes.csv`).
 
-**Pilot:** the 20-instance pilot without Baseline-FIFO is being re-run; its results will be added here.
+**Pilot without Baseline-FIFO** (`run_part2.py --pilot 20`, HiGHS, cloud machine, 10-minute rule; results in
+`results_part2_pilot/`):
+
+| Instance | Patients | Time | Peak memory |
+|---|---|---|---|
+| LHS001 | 294 | 89 s | 0.78 GB |
+| LHS002 | 492 | 259 s | 1.56 GB |
+| LHS003 | 252 | 91 s | 0.65 GB |
+| LHS004 | 287 | 107 s | 0.99 GB |
+| LHS005 | 215 | stopped at 10 minutes | 1.13 GB so far |
+
+- **LHS005** (lines 10, 10, 4; busiest-facility load 4.4): its fourth ε level was still solving at 10 minutes, after
+  the first three took 6–81 s. Instances 6–20 were not run.
+- **Run time per model:**
+  - `ED_cap`: 4–14 s;
+  - Baseline-MinRisk (both solves): 19–82 s;
+  - each ε level: 5–58 s on the finished instances.
+- **Largest finished instance:** LHS002, 492 patients, 211,772 plans.
+- **Set aside:** 0 of 4.
+- **Checks:** all 200 PASS.
+
+`pilot2_log.txt` is this run's log. `pilot1_with_fifo_log.txt` is the earlier pilot with Baseline-FIFO, which stopped
+on LHS001 when HiGHS reached the 12 GB memory limit.
 
 ## Part 3 (scenarios)
 
@@ -135,7 +157,9 @@ Outputs in `results_part3/`:
 - `scenario_summary.csv`: mean and SE per scenario.
 - `scenario_effects.csv`: each scenario minus its reference.
 
-Steady arrivals (about 220–260 patients) and the surge pair (about 80–145 patients) are the largest instances.
+Steady arrivals (about 220–260 patients) and the surge pair (about 80–145 patients) are the largest instances. A
+surge replication whose `ED_cap` is infeasible (no schedule meets ND = 41) is set aside and left out of the means and
+of Figure 6; `instances.csv` lists the set-aside replications.
 
 ## Figures
 
