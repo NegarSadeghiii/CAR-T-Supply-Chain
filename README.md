@@ -7,7 +7,7 @@ solved repeatedly from the cheapest solution to the safest one. E_U is reported 
 
 | Model | What it solves |
 |---|---|
-| `Baseline-FIFO` | min cost, with FIFO at every facility |
+| `Baseline-FIFO` | min cost, with FIFO at every facility (Part 1 only; in Parts 2 and 3 only with `--with-fifo`) |
 | `Baseline-MinRisk` | (a) min cost → C\*; (b) min E_D s.t. cost ≤ C\*(1 + 1e-6). Its E_D is `ED_minrisk` |
 | `ED_cap (diagnostic)` | min E_D subject to capacity only (no cost term) |
 | `PatientAware (eps=…)` | min cost s.t. E_D ≤ ε, no FIFO, for 5 values of ε evenly spaced from `ED_minrisk` down to `ED_cap` |
@@ -86,21 +86,23 @@ Full run:
 python run_part2.py --n 500 --workers 4 --solver gurobi
 ```
 
-Other options: `--time-limit` (default 3600 s), `--stop-after-min`, `--max-mem-gb` (Linux), `--tables-only`.
-Outputs: `all_runs.csv` (one row per instance × model), `instances.csv` (inputs, number of patients, loads, set
-aside, run time, main outputs), `design.csv`, `checks.csv`, `all_plans.csv.gz`.
+Baseline-FIFO is not built or solved in Part 2. Its model grows with the square of the number of patients, and in
+the first pilot it could not be solved within the memory limit. `--with-fifo` adds it back. Per instance: `ED_cap`
+first (set aside if infeasible), then Baseline-MinRisk and the 5 ε levels.
+
+Other options: `--with-fifo`, `--time-limit` (default 3600 s), `--stop-after-min`, `--max-mem-gb` (Linux),
+`--tables-only`.
+
+Outputs:
+- `all_runs.csv`: one row per instance × model.
+- `instances.csv`: inputs, number of patients, loads, set aside, run time, peak memory, main outputs.
+- `run_time_per_model.csv`, `design.csv`, `checks.csv`, `all_plans.csv.gz`.
 
 **Instance size:** the number of patients is demand / 365 × arrival period, from about 30 to about 720 (median
-about 250). The Baseline-FIFO model grows with the square of the number of patients. The first 20 design points need
-13,000–348,000 FIFO constraints, and every constraint involves all plans of two patients. See the pilot result in
-`results_part2_pilot/` before starting the full run.
+about 250). With Baseline-FIFO, the first 20 design points would need 13,000–348,000 FIFO constraints
+(`results_part2_pilot/sizes.csv`).
 
-**Pilot result (HiGHS, 12 GB memory cap, this repository's cloud machine):** the pilot stopped on the first instance,
-LHS001 (294 patients, 105,380 plans, 83,985 FIFO constraints), after 10 minutes. `ED_cap` took 6 s and
-Baseline-MinRisk 27 s; the PatientAware levels took 8–27 s each. The Baseline-FIFO solve stopped after 513 s at the
-memory limit without a solution. No instance finished, so the run time per instance and the share set aside are not
-known yet. Details: `results_part2_pilot/pilot_log.txt` and `results_part2_pilot/sizes.csv` (sizes of the first
-20 instances).
+**Pilot:** the 20-instance pilot without Baseline-FIFO is being re-run; its results will be added here.
 
 ## Part 3 (scenarios)
 
@@ -112,7 +114,12 @@ Base case: ND 41, layout C3 (4, 4, 10), 30% urgent, 1,000 patients per year, Poi
 | Steady arrivals | the same yearly demand over 90 days instead of 10 |
 | Transport delay | every directed route +0, +1 or +2 days, drawn per replication (time only, not price) |
 | Line outage | Philadelphia has 2 of its 4 lines on days 11–20 |
-| Demand surge | arrival rate ×2.5 on days 11–20; arrival period 30 days (days 1–10 and 21–30 at the base rate) |
+| 30-day arrivals, no surge | reference for the surge: arrival period 30 days at the base rate every day |
+| Demand surge | the same 30-day arrival period, with the rate ×2.5 on days 11–20 |
+
+Each scenario is reported against its reference, so that only one thing changes. The demand surge is compared with
+"30-day arrivals, no surge"; every other scenario is compared with the base case. Baseline-FIFO is left out
+(`--with-fifo` adds it back).
 
 ```bash
 python run_part3.py --count-only
@@ -122,9 +129,13 @@ python run_part3.py --count-only
 python run_part3.py --workers 4 --solver gurobi
 ```
 
-Outputs in `results_part3/`: `all_runs.csv`, `instances.csv`, `scenario_replications.csv`, `scenario_summary.csv`
-and `checks.csv`. Steady arrivals (about 220–260 patients) and the demand surge (about 90–145 patients) are the
-largest instances.
+Outputs in `results_part3/`:
+- `all_runs.csv`, `instances.csv` and `checks.csv`.
+- `scenario_replications.csv`: per scenario and replication.
+- `scenario_summary.csv`: mean and SE per scenario.
+- `scenario_effects.csv`: each scenario minus its reference.
+
+Steady arrivals (about 220–260 patients) and the surge pair (about 80–145 patients) are the largest instances.
 
 ## Figures
 
@@ -141,7 +152,7 @@ python figures.py
 | 3 E_D components by layout (ND 41, 30 patients) | Part 1 |
 | 4 Mean wait by patient class, base case | Part 1 |
 | 5 Benefit map | Part 2 |
-| 6 Scenarios | Part 3 |
+| 6 Scenarios: reduction in E_D vs Baseline-MinRisk, PatientAware at the 50% level and at the strictest ε | Part 3 |
 | A1 Main result vs number of instances | Part 2 |
 | A2 Solve time vs number of patients | Part 2 |
 
