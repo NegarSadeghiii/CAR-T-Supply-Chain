@@ -237,9 +237,10 @@ def plan_metrics(tab):
 pa_label = lambda eps: f"PatientAware (eps={eps:.3f})"
 
 
-def solve_models(d, plans, solver, time_limit, threads, prune_fifo=True, log=None):
-    """ED_cap (diagnostic) first; if it has no solution the instance is set aside. Otherwise Baseline-FIFO,
-    Baseline-MinRisk (two solves) and PatientAware at N_EPS values of eps from ED_minrisk down to ED_cap.
+def solve_models(d, plans, solver, time_limit, threads, with_fifo=False, prune_fifo=True, log=None):
+    """ED_cap (diagnostic) first; if it has no solution the instance is set aside. Otherwise Baseline-MinRisk
+    (two solves) and PatientAware at N_EPS values of eps from ED_minrisk down to ED_cap. Baseline-FIFO is built and
+    solved only with with_fifo=True (off by default in Parts 2 and 3; Part 1 uses run_doe.py, which always has it).
     Returns dict(rows, checks, plans, set_aside, reason). Row and check fields match Part 1 (run_doe.py)."""
     log = log or (lambda *a: None)
     rows, checks, plan_frames = [], [], []
@@ -283,10 +284,12 @@ def solve_models(d, plans, solver, time_limit, threads, prune_fifo=True, log=Non
         return done(True, f"ED_cap: {r_cap['status']}")
     ED["cap"] = r_cap["E_D"]
 
-    mf = build_model(d, plans, fifo=True, prune_fifo=prune_fifo)
-    log(f"    Baseline-FIFO: {len(mf.FIFO):,} FIFO constraints")
-    r_fifo = record("Baseline-FIFO", solve(new_solver(solver, time_limit, threads), mf), mf, fifo=True)
-    del mf
+    r_fifo = {}
+    if with_fifo:
+        mf = build_model(d, plans, fifo=True, prune_fifo=prune_fifo)
+        log(f"    Baseline-FIFO: {len(mf.FIFO):,} FIFO constraints")
+        r_fifo = record("Baseline-FIFO", solve(new_solver(solver, time_limit, threads), mf), mf, fifo=True)
+        del mf
 
     sa = solve(opt, mdl, "cost")
     if sa["has_solution"]:

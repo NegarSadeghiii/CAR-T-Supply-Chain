@@ -287,31 +287,37 @@ def figA2(p2, out):
 # ----------------------------------------------------------------------------------------------------------------
 # Part 3
 # ----------------------------------------------------------------------------------------------------------------
-SCENARIOS = ["Base case", "Steady arrivals", "Transport delay", "Line outage", "Demand surge"]
+SCENARIOS = ["Base case", "Steady arrivals", "Transport delay", "Line outage", "30-day arrivals, no surge", "Demand surge"]
+SURGE_BLOCK = ["30-day arrivals, no surge", "Demand surge"]     # the surge is compared with its 30-day reference
 
 
 def fig6(p3, out):
     if p3 is None or p3.empty:
         return print("  Figure 6: no Part 3 results")
     by = p3.set_index(["scenario", "rep"])
-    fifo = by[by.model == "Baseline-FIFO"].E_D
-    red_mr = fifo - by[by.model == "Baseline-MinRisk"].E_D
-    red_pa = fifo - by[by.eps_step == N_EPS].E_D
+    red = {lvl: by[by.eps_step == step]["E_D reduction vs MinRisk"] for lvl, step in (("50", 3), ("strict", N_EPS))}
     col = LAYOUT_COLOR[BASE_LAYOUT]
+    c50 = lighten(col, 0.45)
     scen = [s for s in SCENARIOS if s in p3.scenario.unique()]
-    fig, ax = plt.subplots(figsize=(7.6, 4.6))
+    fig, ax = plt.subplots(figsize=(8.4, 4.6))
     w = 0.36
+    get = lambda lvl, s: red[lvl].xs(s, level="scenario") if s in red[lvl].index.get_level_values(0) else pd.Series(dtype=float)
     for i, s in enumerate(scen):
-        bar(ax, i - w / 2 - 0.015, red_mr.get(s, pd.Series(dtype=float)), col, "baseline", w,
-            label="Baseline-MinRisk" if i == 0 else None)
-        bar(ax, i + w / 2 + 0.015, red_pa.get(s, pd.Series(dtype=float)), col, "aware", w,
-            label="PatientAware (strictest ε)" if i == 0 else None)
-    if "Base case" in scen:
-        ax.axhline(red_mr.get("Base case").mean(), ls="--", color=lighten(col, 0.3), lw=1, label="base case, Baseline-MinRisk")
-        ax.axhline(red_pa.get("Base case").mean(), ls="--", color=col, lw=1, label="base case, PatientAware (strictest ε)")
+        bar(ax, i - w / 2 - 0.015, get("50", s), c50, "aware", w, label="PatientAware, 50% level" if i == 0 else None)
+        bar(ax, i + w / 2 + 0.015, get("strict", s), col, "aware", w, label="PatientAware, strictest ε" if i == 0 else None)
+    first_ref = next((i for i, s in enumerate(scen) if s in SURGE_BLOCK), len(scen))
+    blocks = [("Base case", 0, first_ref, "base case value"), ("30-day arrivals, no surge", first_ref, len(scen), "30-day reference value")]
+    for ref, lo, hi, lab in blocks:
+        if ref not in scen or hi <= lo:
+            continue
+        for lvl, c in (("50", c50), ("strict", col)):
+            ax.hlines(get(lvl, ref).mean(), lo - 0.5, hi - 0.5, colors=c, linestyles="--", linewidth=1.1, zorder=1,
+                      label=f"{lab}, {'50% level' if lvl == '50' else 'strictest ε'}")
+    if 0 < first_ref < len(scen):
+        ax.axvline(first_ref - 0.5, color="#c9c7c1", lw=0.8, zorder=0)
     ax.axhline(0, color="#9a9893", lw=0.8)
-    ax.set_xticks(range(len(scen)), scen)
-    ax.set_ylabel("reduction in E_D vs Baseline-FIFO (patients)")
+    ax.set_xticks(range(len(scen)), [s.replace(", ", ",\n") for s in scen])
+    ax.set_ylabel("reduction in E_D vs Baseline-MinRisk (patients)")
     ax.set_title("Scenarios", loc="left", fontsize=11)
     ax.grid(axis="x", visible=False)
     ax.legend(**LEGEND_OUT)
