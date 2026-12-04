@@ -1,0 +1,1297 @@
+model,check,result,note,instance
+ED_cap (diagnostic),solve optimal or logged,PASS,,C3_D2000_ND52_r01
+ED_cap (diagnostic),one plan per patient,PASS,,C3_D2000_ND52_r01
+ED_cap (diagnostic),every plan admissible,PASS,,C3_D2000_ND52_r01
+ED_cap (diagnostic),capacity respected,PASS,,C3_D2000_ND52_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,C3_D2000_ND52_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,C3_D2000_ND52_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,C3_D2000_ND52_r01
+Baseline-MinRisk,one plan per patient,PASS,,C3_D2000_ND52_r01
+Baseline-MinRisk,every plan admissible,PASS,,C3_D2000_ND52_r01
+Baseline-MinRisk,capacity respected,PASS,,C3_D2000_ND52_r01
+Baseline-MinRisk,TRT <= ND,PASS,,C3_D2000_ND52_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,C3_D2000_ND52_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,C3_D2000_ND52_r02
+ED_cap (diagnostic),one plan per patient,PASS,,C3_D2000_ND52_r02
+ED_cap (diagnostic),every plan admissible,PASS,,C3_D2000_ND52_r02
+ED_cap (diagnostic),capacity respected,PASS,,C3_D2000_ND52_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,C3_D2000_ND52_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,C3_D2000_ND52_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,C3_D2000_ND52_r02
+Baseline-MinRisk,one plan per patient,PASS,,C3_D2000_ND52_r02
+Baseline-MinRisk,every plan admissible,PASS,,C3_D2000_ND52_r02
+Baseline-MinRisk,capacity respected,PASS,,C3_D2000_ND52_r02
+Baseline-MinRisk,TRT <= ND,PASS,,C3_D2000_ND52_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,C3_D2000_ND52_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,C3_D2000_ND52_r03
+ED_cap (diagnostic),one plan per patient,PASS,,C3_D2000_ND52_r03
+ED_cap (diagnostic),every plan admissible,PASS,,C3_D2000_ND52_r03
+ED_cap (diagnostic),capacity respected,PASS,,C3_D2000_ND52_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,C3_D2000_ND52_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,C3_D2000_ND52_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,C3_D2000_ND52_r03
+Baseline-MinRisk,one plan per patient,PASS,,C3_D2000_ND52_r03
+Baseline-MinRisk,every plan admissible,PASS,,C3_D2000_ND52_r03
+Baseline-MinRisk,capacity respected,PASS,,C3_D2000_ND52_r03
+Baseline-MinRisk,TRT <= ND,PASS,,C3_D2000_ND52_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,C3_D2000_ND52_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,C3_D2000_ND57_r01
+ED_cap (diagnostic),one plan per patient,PASS,,C3_D2000_ND57_r01
+ED_cap (diagnostic),every plan admissible,PASS,,C3_D2000_ND57_r01
+ED_cap (diagnostic),capacity respected,PASS,,C3_D2000_ND57_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,C3_D2000_ND57_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,C3_D2000_ND57_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,C3_D2000_ND57_r01
+Baseline-MinRisk,one plan per patient,PASS,,C3_D2000_ND57_r01
+Baseline-MinRisk,every plan admissible,PASS,,C3_D2000_ND57_r01
+Baseline-MinRisk,capacity respected,PASS,,C3_D2000_ND57_r01
+Baseline-MinRisk,TRT <= ND,PASS,,C3_D2000_ND57_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,C3_D2000_ND57_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,C3_D2000_ND57_r02
+ED_cap (diagnostic),one plan per patient,PASS,,C3_D2000_ND57_r02
+ED_cap (diagnostic),every plan admissible,PASS,,C3_D2000_ND57_r02
+ED_cap (diagnostic),capacity respected,PASS,,C3_D2000_ND57_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,C3_D2000_ND57_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,C3_D2000_ND57_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,C3_D2000_ND57_r02
+Baseline-MinRisk,one plan per patient,PASS,,C3_D2000_ND57_r02
+Baseline-MinRisk,every plan admissible,PASS,,C3_D2000_ND57_r02
+Baseline-MinRisk,capacity respected,PASS,,C3_D2000_ND57_r02
+Baseline-MinRisk,TRT <= ND,PASS,,C3_D2000_ND57_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,C3_D2000_ND57_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,C3_D2000_ND57_r03
+ED_cap (diagnostic),one plan per patient,PASS,,C3_D2000_ND57_r03
+ED_cap (diagnostic),every plan admissible,PASS,,C3_D2000_ND57_r03
+ED_cap (diagnostic),capacity respected,PASS,,C3_D2000_ND57_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,C3_D2000_ND57_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,C3_D2000_ND57_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,C3_D2000_ND57_r03
+Baseline-MinRisk,one plan per patient,PASS,,C3_D2000_ND57_r03
+Baseline-MinRisk,every plan admissible,PASS,,C3_D2000_ND57_r03
+Baseline-MinRisk,capacity respected,PASS,,C3_D2000_ND57_r03
+Baseline-MinRisk,TRT <= ND,PASS,,C3_D2000_ND57_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,C3_D2000_ND57_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,C3_D2500_ND52_r01
+ED_cap (diagnostic),one plan per patient,PASS,,C3_D2500_ND52_r01
+ED_cap (diagnostic),every plan admissible,PASS,,C3_D2500_ND52_r01
+ED_cap (diagnostic),capacity respected,PASS,,C3_D2500_ND52_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,C3_D2500_ND52_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,C3_D2500_ND52_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,C3_D2500_ND52_r01
+Baseline-MinRisk,one plan per patient,PASS,,C3_D2500_ND52_r01
+Baseline-MinRisk,every plan admissible,PASS,,C3_D2500_ND52_r01
+Baseline-MinRisk,capacity respected,PASS,,C3_D2500_ND52_r01
+Baseline-MinRisk,TRT <= ND,PASS,,C3_D2500_ND52_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,C3_D2500_ND52_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,C3_D2500_ND52_r02
+ED_cap (diagnostic),one plan per patient,PASS,,C3_D2500_ND52_r02
+ED_cap (diagnostic),every plan admissible,PASS,,C3_D2500_ND52_r02
+ED_cap (diagnostic),capacity respected,PASS,,C3_D2500_ND52_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,C3_D2500_ND52_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,C3_D2500_ND52_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,C3_D2500_ND52_r02
+Baseline-MinRisk,one plan per patient,PASS,,C3_D2500_ND52_r02
+Baseline-MinRisk,every plan admissible,PASS,,C3_D2500_ND52_r02
+Baseline-MinRisk,capacity respected,PASS,,C3_D2500_ND52_r02
+Baseline-MinRisk,TRT <= ND,PASS,,C3_D2500_ND52_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,C3_D2500_ND52_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,C3_D2500_ND52_r03
+ED_cap (diagnostic),one plan per patient,PASS,,C3_D2500_ND52_r03
+ED_cap (diagnostic),every plan admissible,PASS,,C3_D2500_ND52_r03
+ED_cap (diagnostic),capacity respected,PASS,,C3_D2500_ND52_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,C3_D2500_ND52_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,C3_D2500_ND52_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,C3_D2500_ND52_r03
+Baseline-MinRisk,one plan per patient,PASS,,C3_D2500_ND52_r03
+Baseline-MinRisk,every plan admissible,PASS,,C3_D2500_ND52_r03
+Baseline-MinRisk,capacity respected,PASS,,C3_D2500_ND52_r03
+Baseline-MinRisk,TRT <= ND,PASS,,C3_D2500_ND52_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,C3_D2500_ND52_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,C3_D2500_ND57_r01
+ED_cap (diagnostic),one plan per patient,PASS,,C3_D2500_ND57_r01
+ED_cap (diagnostic),every plan admissible,PASS,,C3_D2500_ND57_r01
+ED_cap (diagnostic),capacity respected,PASS,,C3_D2500_ND57_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,C3_D2500_ND57_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,C3_D2500_ND57_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,C3_D2500_ND57_r01
+Baseline-MinRisk,one plan per patient,PASS,,C3_D2500_ND57_r01
+Baseline-MinRisk,every plan admissible,PASS,,C3_D2500_ND57_r01
+Baseline-MinRisk,capacity respected,PASS,,C3_D2500_ND57_r01
+Baseline-MinRisk,TRT <= ND,PASS,,C3_D2500_ND57_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,C3_D2500_ND57_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,C3_D2500_ND57_r02
+ED_cap (diagnostic),one plan per patient,PASS,,C3_D2500_ND57_r02
+ED_cap (diagnostic),every plan admissible,PASS,,C3_D2500_ND57_r02
+ED_cap (diagnostic),capacity respected,PASS,,C3_D2500_ND57_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,C3_D2500_ND57_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,C3_D2500_ND57_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,C3_D2500_ND57_r02
+Baseline-MinRisk,one plan per patient,PASS,,C3_D2500_ND57_r02
+Baseline-MinRisk,every plan admissible,PASS,,C3_D2500_ND57_r02
+Baseline-MinRisk,capacity respected,PASS,,C3_D2500_ND57_r02
+Baseline-MinRisk,TRT <= ND,PASS,,C3_D2500_ND57_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,C3_D2500_ND57_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,C3_D2500_ND57_r03
+ED_cap (diagnostic),one plan per patient,PASS,,C3_D2500_ND57_r03
+ED_cap (diagnostic),every plan admissible,PASS,,C3_D2500_ND57_r03
+ED_cap (diagnostic),capacity respected,PASS,,C3_D2500_ND57_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,C3_D2500_ND57_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,C3_D2500_ND57_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,C3_D2500_ND57_r03
+Baseline-MinRisk,one plan per patient,PASS,,C3_D2500_ND57_r03
+Baseline-MinRisk,every plan admissible,PASS,,C3_D2500_ND57_r03
+Baseline-MinRisk,capacity respected,PASS,,C3_D2500_ND57_r03
+Baseline-MinRisk,TRT <= ND,PASS,,C3_D2500_ND57_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,C3_D2500_ND57_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,C3_D3000_ND52_r01
+ED_cap (diagnostic),one plan per patient,PASS,,C3_D3000_ND52_r01
+ED_cap (diagnostic),every plan admissible,PASS,,C3_D3000_ND52_r01
+ED_cap (diagnostic),capacity respected,PASS,,C3_D3000_ND52_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,C3_D3000_ND52_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,C3_D3000_ND52_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,C3_D3000_ND52_r01
+Baseline-MinRisk,one plan per patient,PASS,,C3_D3000_ND52_r01
+Baseline-MinRisk,every plan admissible,PASS,,C3_D3000_ND52_r01
+Baseline-MinRisk,capacity respected,PASS,,C3_D3000_ND52_r01
+Baseline-MinRisk,TRT <= ND,PASS,,C3_D3000_ND52_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,C3_D3000_ND52_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,C3_D3000_ND52_r02
+ED_cap (diagnostic),one plan per patient,PASS,,C3_D3000_ND52_r02
+ED_cap (diagnostic),every plan admissible,PASS,,C3_D3000_ND52_r02
+ED_cap (diagnostic),capacity respected,PASS,,C3_D3000_ND52_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,C3_D3000_ND52_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,C3_D3000_ND52_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,C3_D3000_ND52_r02
+Baseline-MinRisk,one plan per patient,PASS,,C3_D3000_ND52_r02
+Baseline-MinRisk,every plan admissible,PASS,,C3_D3000_ND52_r02
+Baseline-MinRisk,capacity respected,PASS,,C3_D3000_ND52_r02
+Baseline-MinRisk,TRT <= ND,PASS,,C3_D3000_ND52_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,C3_D3000_ND52_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,C3_D3000_ND52_r03
+ED_cap (diagnostic),one plan per patient,PASS,,C3_D3000_ND52_r03
+ED_cap (diagnostic),every plan admissible,PASS,,C3_D3000_ND52_r03
+ED_cap (diagnostic),capacity respected,PASS,,C3_D3000_ND52_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,C3_D3000_ND52_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,C3_D3000_ND52_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,C3_D3000_ND52_r03
+Baseline-MinRisk,one plan per patient,PASS,,C3_D3000_ND52_r03
+Baseline-MinRisk,every plan admissible,PASS,,C3_D3000_ND52_r03
+Baseline-MinRisk,capacity respected,PASS,,C3_D3000_ND52_r03
+Baseline-MinRisk,TRT <= ND,PASS,,C3_D3000_ND52_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,C3_D3000_ND52_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,C3_D3000_ND57_r01
+ED_cap (diagnostic),one plan per patient,PASS,,C3_D3000_ND57_r01
+ED_cap (diagnostic),every plan admissible,PASS,,C3_D3000_ND57_r01
+ED_cap (diagnostic),capacity respected,PASS,,C3_D3000_ND57_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,C3_D3000_ND57_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,C3_D3000_ND57_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,C3_D3000_ND57_r01
+Baseline-MinRisk,one plan per patient,PASS,,C3_D3000_ND57_r01
+Baseline-MinRisk,every plan admissible,PASS,,C3_D3000_ND57_r01
+Baseline-MinRisk,capacity respected,PASS,,C3_D3000_ND57_r01
+Baseline-MinRisk,TRT <= ND,PASS,,C3_D3000_ND57_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,C3_D3000_ND57_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,C3_D3000_ND57_r02
+ED_cap (diagnostic),one plan per patient,PASS,,C3_D3000_ND57_r02
+ED_cap (diagnostic),every plan admissible,PASS,,C3_D3000_ND57_r02
+ED_cap (diagnostic),capacity respected,PASS,,C3_D3000_ND57_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,C3_D3000_ND57_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,C3_D3000_ND57_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,C3_D3000_ND57_r02
+Baseline-MinRisk,one plan per patient,PASS,,C3_D3000_ND57_r02
+Baseline-MinRisk,every plan admissible,PASS,,C3_D3000_ND57_r02
+Baseline-MinRisk,capacity respected,PASS,,C3_D3000_ND57_r02
+Baseline-MinRisk,TRT <= ND,PASS,,C3_D3000_ND57_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,C3_D3000_ND57_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,C3_D3000_ND57_r03
+ED_cap (diagnostic),one plan per patient,PASS,,C3_D3000_ND57_r03
+ED_cap (diagnostic),every plan admissible,PASS,,C3_D3000_ND57_r03
+ED_cap (diagnostic),capacity respected,PASS,,C3_D3000_ND57_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,C3_D3000_ND57_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,C3_D3000_ND57_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,C3_D3000_ND57_r03
+Baseline-MinRisk,one plan per patient,PASS,,C3_D3000_ND57_r03
+Baseline-MinRisk,every plan admissible,PASS,,C3_D3000_ND57_r03
+Baseline-MinRisk,capacity respected,PASS,,C3_D3000_ND57_r03
+Baseline-MinRisk,TRT <= ND,PASS,,C3_D3000_ND57_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,C3_D3000_ND57_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-10_D2000_ND52_r01
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-10_D2000_ND52_r01
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-10_D2000_ND52_r01
+ED_cap (diagnostic),capacity respected,PASS,,4-2-10_D2000_ND52_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-10_D2000_ND52_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2000_ND52_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-10_D2000_ND52_r01
+Baseline-MinRisk,one plan per patient,PASS,,4-2-10_D2000_ND52_r01
+Baseline-MinRisk,every plan admissible,PASS,,4-2-10_D2000_ND52_r01
+Baseline-MinRisk,capacity respected,PASS,,4-2-10_D2000_ND52_r01
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-10_D2000_ND52_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2000_ND52_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-10_D2000_ND52_r02
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-10_D2000_ND52_r02
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-10_D2000_ND52_r02
+ED_cap (diagnostic),capacity respected,PASS,,4-2-10_D2000_ND52_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-10_D2000_ND52_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2000_ND52_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-10_D2000_ND52_r02
+Baseline-MinRisk,one plan per patient,PASS,,4-2-10_D2000_ND52_r02
+Baseline-MinRisk,every plan admissible,PASS,,4-2-10_D2000_ND52_r02
+Baseline-MinRisk,capacity respected,PASS,,4-2-10_D2000_ND52_r02
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-10_D2000_ND52_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2000_ND52_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-10_D2000_ND52_r03
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-10_D2000_ND52_r03
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-10_D2000_ND52_r03
+ED_cap (diagnostic),capacity respected,PASS,,4-2-10_D2000_ND52_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-10_D2000_ND52_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2000_ND52_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-10_D2000_ND52_r03
+Baseline-MinRisk,one plan per patient,PASS,,4-2-10_D2000_ND52_r03
+Baseline-MinRisk,every plan admissible,PASS,,4-2-10_D2000_ND52_r03
+Baseline-MinRisk,capacity respected,PASS,,4-2-10_D2000_ND52_r03
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-10_D2000_ND52_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2000_ND52_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-10_D2000_ND57_r01
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-10_D2000_ND57_r01
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-10_D2000_ND57_r01
+ED_cap (diagnostic),capacity respected,PASS,,4-2-10_D2000_ND57_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-10_D2000_ND57_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2000_ND57_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-10_D2000_ND57_r01
+Baseline-MinRisk,one plan per patient,PASS,,4-2-10_D2000_ND57_r01
+Baseline-MinRisk,every plan admissible,PASS,,4-2-10_D2000_ND57_r01
+Baseline-MinRisk,capacity respected,PASS,,4-2-10_D2000_ND57_r01
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-10_D2000_ND57_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2000_ND57_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-10_D2000_ND57_r02
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-10_D2000_ND57_r02
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-10_D2000_ND57_r02
+ED_cap (diagnostic),capacity respected,PASS,,4-2-10_D2000_ND57_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-10_D2000_ND57_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2000_ND57_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-10_D2000_ND57_r02
+Baseline-MinRisk,one plan per patient,PASS,,4-2-10_D2000_ND57_r02
+Baseline-MinRisk,every plan admissible,PASS,,4-2-10_D2000_ND57_r02
+Baseline-MinRisk,capacity respected,PASS,,4-2-10_D2000_ND57_r02
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-10_D2000_ND57_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2000_ND57_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-10_D2000_ND57_r03
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-10_D2000_ND57_r03
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-10_D2000_ND57_r03
+ED_cap (diagnostic),capacity respected,PASS,,4-2-10_D2000_ND57_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-10_D2000_ND57_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2000_ND57_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-10_D2000_ND57_r03
+Baseline-MinRisk,one plan per patient,PASS,,4-2-10_D2000_ND57_r03
+Baseline-MinRisk,every plan admissible,PASS,,4-2-10_D2000_ND57_r03
+Baseline-MinRisk,capacity respected,PASS,,4-2-10_D2000_ND57_r03
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-10_D2000_ND57_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2000_ND57_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-10_D2500_ND52_r01
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-10_D2500_ND52_r01
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-10_D2500_ND52_r01
+ED_cap (diagnostic),capacity respected,PASS,,4-2-10_D2500_ND52_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-10_D2500_ND52_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2500_ND52_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-10_D2500_ND52_r01
+Baseline-MinRisk,one plan per patient,PASS,,4-2-10_D2500_ND52_r01
+Baseline-MinRisk,every plan admissible,PASS,,4-2-10_D2500_ND52_r01
+Baseline-MinRisk,capacity respected,PASS,,4-2-10_D2500_ND52_r01
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-10_D2500_ND52_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2500_ND52_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-10_D2500_ND52_r02
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-10_D2500_ND52_r02
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-10_D2500_ND52_r02
+ED_cap (diagnostic),capacity respected,PASS,,4-2-10_D2500_ND52_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-10_D2500_ND52_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2500_ND52_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-10_D2500_ND52_r02
+Baseline-MinRisk,one plan per patient,PASS,,4-2-10_D2500_ND52_r02
+Baseline-MinRisk,every plan admissible,PASS,,4-2-10_D2500_ND52_r02
+Baseline-MinRisk,capacity respected,PASS,,4-2-10_D2500_ND52_r02
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-10_D2500_ND52_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2500_ND52_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-10_D2500_ND52_r03
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-10_D2500_ND52_r03
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-10_D2500_ND52_r03
+ED_cap (diagnostic),capacity respected,PASS,,4-2-10_D2500_ND52_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-10_D2500_ND52_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2500_ND52_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-10_D2500_ND52_r03
+Baseline-MinRisk,one plan per patient,PASS,,4-2-10_D2500_ND52_r03
+Baseline-MinRisk,every plan admissible,PASS,,4-2-10_D2500_ND52_r03
+Baseline-MinRisk,capacity respected,PASS,,4-2-10_D2500_ND52_r03
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-10_D2500_ND52_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2500_ND52_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-10_D2500_ND57_r01
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-10_D2500_ND57_r01
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-10_D2500_ND57_r01
+ED_cap (diagnostic),capacity respected,PASS,,4-2-10_D2500_ND57_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-10_D2500_ND57_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2500_ND57_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-10_D2500_ND57_r01
+Baseline-MinRisk,one plan per patient,PASS,,4-2-10_D2500_ND57_r01
+Baseline-MinRisk,every plan admissible,PASS,,4-2-10_D2500_ND57_r01
+Baseline-MinRisk,capacity respected,PASS,,4-2-10_D2500_ND57_r01
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-10_D2500_ND57_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2500_ND57_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-10_D2500_ND57_r02
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-10_D2500_ND57_r02
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-10_D2500_ND57_r02
+ED_cap (diagnostic),capacity respected,PASS,,4-2-10_D2500_ND57_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-10_D2500_ND57_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2500_ND57_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-10_D2500_ND57_r02
+Baseline-MinRisk,one plan per patient,PASS,,4-2-10_D2500_ND57_r02
+Baseline-MinRisk,every plan admissible,PASS,,4-2-10_D2500_ND57_r02
+Baseline-MinRisk,capacity respected,PASS,,4-2-10_D2500_ND57_r02
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-10_D2500_ND57_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2500_ND57_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-10_D2500_ND57_r03
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-10_D2500_ND57_r03
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-10_D2500_ND57_r03
+ED_cap (diagnostic),capacity respected,PASS,,4-2-10_D2500_ND57_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-10_D2500_ND57_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2500_ND57_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-10_D2500_ND57_r03
+Baseline-MinRisk,one plan per patient,PASS,,4-2-10_D2500_ND57_r03
+Baseline-MinRisk,every plan admissible,PASS,,4-2-10_D2500_ND57_r03
+Baseline-MinRisk,capacity respected,PASS,,4-2-10_D2500_ND57_r03
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-10_D2500_ND57_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-10_D2500_ND57_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-10_D3000_ND52_r01
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-10_D3000_ND52_r01
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-10_D3000_ND52_r01
+ED_cap (diagnostic),capacity respected,PASS,,4-2-10_D3000_ND52_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-10_D3000_ND52_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-10_D3000_ND52_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-10_D3000_ND52_r01
+Baseline-MinRisk,one plan per patient,PASS,,4-2-10_D3000_ND52_r01
+Baseline-MinRisk,every plan admissible,PASS,,4-2-10_D3000_ND52_r01
+Baseline-MinRisk,capacity respected,PASS,,4-2-10_D3000_ND52_r01
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-10_D3000_ND52_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-10_D3000_ND52_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-10_D3000_ND52_r02
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-10_D3000_ND52_r02
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-10_D3000_ND52_r02
+ED_cap (diagnostic),capacity respected,PASS,,4-2-10_D3000_ND52_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-10_D3000_ND52_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-10_D3000_ND52_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-10_D3000_ND52_r02
+Baseline-MinRisk,one plan per patient,PASS,,4-2-10_D3000_ND52_r02
+Baseline-MinRisk,every plan admissible,PASS,,4-2-10_D3000_ND52_r02
+Baseline-MinRisk,capacity respected,PASS,,4-2-10_D3000_ND52_r02
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-10_D3000_ND52_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-10_D3000_ND52_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-10_D3000_ND52_r03
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-10_D3000_ND52_r03
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-10_D3000_ND52_r03
+ED_cap (diagnostic),capacity respected,PASS,,4-2-10_D3000_ND52_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-10_D3000_ND52_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-10_D3000_ND52_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-10_D3000_ND52_r03
+Baseline-MinRisk,one plan per patient,PASS,,4-2-10_D3000_ND52_r03
+Baseline-MinRisk,every plan admissible,PASS,,4-2-10_D3000_ND52_r03
+Baseline-MinRisk,capacity respected,PASS,,4-2-10_D3000_ND52_r03
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-10_D3000_ND52_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-10_D3000_ND52_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-10_D3000_ND57_r01
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-10_D3000_ND57_r01
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-10_D3000_ND57_r01
+ED_cap (diagnostic),capacity respected,PASS,,4-2-10_D3000_ND57_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-10_D3000_ND57_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-10_D3000_ND57_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-10_D3000_ND57_r01
+Baseline-MinRisk,one plan per patient,PASS,,4-2-10_D3000_ND57_r01
+Baseline-MinRisk,every plan admissible,PASS,,4-2-10_D3000_ND57_r01
+Baseline-MinRisk,capacity respected,PASS,,4-2-10_D3000_ND57_r01
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-10_D3000_ND57_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-10_D3000_ND57_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-10_D3000_ND57_r02
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-10_D3000_ND57_r02
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-10_D3000_ND57_r02
+ED_cap (diagnostic),capacity respected,PASS,,4-2-10_D3000_ND57_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-10_D3000_ND57_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-10_D3000_ND57_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-10_D3000_ND57_r02
+Baseline-MinRisk,one plan per patient,PASS,,4-2-10_D3000_ND57_r02
+Baseline-MinRisk,every plan admissible,PASS,,4-2-10_D3000_ND57_r02
+Baseline-MinRisk,capacity respected,PASS,,4-2-10_D3000_ND57_r02
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-10_D3000_ND57_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-10_D3000_ND57_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-10_D3000_ND57_r03
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-10_D3000_ND57_r03
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-10_D3000_ND57_r03
+ED_cap (diagnostic),capacity respected,PASS,,4-2-10_D3000_ND57_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-10_D3000_ND57_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-10_D3000_ND57_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-10_D3000_ND57_r03
+Baseline-MinRisk,one plan per patient,PASS,,4-2-10_D3000_ND57_r03
+Baseline-MinRisk,every plan admissible,PASS,,4-2-10_D3000_ND57_r03
+Baseline-MinRisk,capacity respected,PASS,,4-2-10_D3000_ND57_r03
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-10_D3000_ND57_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-10_D3000_ND57_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-4-6_D2000_ND52_r01
+ED_cap (diagnostic),one plan per patient,PASS,,4-4-6_D2000_ND52_r01
+ED_cap (diagnostic),every plan admissible,PASS,,4-4-6_D2000_ND52_r01
+ED_cap (diagnostic),capacity respected,PASS,,4-4-6_D2000_ND52_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,4-4-6_D2000_ND52_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2000_ND52_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,4-4-6_D2000_ND52_r01
+Baseline-MinRisk,one plan per patient,PASS,,4-4-6_D2000_ND52_r01
+Baseline-MinRisk,every plan admissible,PASS,,4-4-6_D2000_ND52_r01
+Baseline-MinRisk,capacity respected,PASS,,4-4-6_D2000_ND52_r01
+Baseline-MinRisk,TRT <= ND,PASS,,4-4-6_D2000_ND52_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2000_ND52_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-4-6_D2000_ND52_r02
+ED_cap (diagnostic),one plan per patient,PASS,,4-4-6_D2000_ND52_r02
+ED_cap (diagnostic),every plan admissible,PASS,,4-4-6_D2000_ND52_r02
+ED_cap (diagnostic),capacity respected,PASS,,4-4-6_D2000_ND52_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,4-4-6_D2000_ND52_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2000_ND52_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,4-4-6_D2000_ND52_r02
+Baseline-MinRisk,one plan per patient,PASS,,4-4-6_D2000_ND52_r02
+Baseline-MinRisk,every plan admissible,PASS,,4-4-6_D2000_ND52_r02
+Baseline-MinRisk,capacity respected,PASS,,4-4-6_D2000_ND52_r02
+Baseline-MinRisk,TRT <= ND,PASS,,4-4-6_D2000_ND52_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2000_ND52_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-4-6_D2000_ND52_r03
+ED_cap (diagnostic),one plan per patient,PASS,,4-4-6_D2000_ND52_r03
+ED_cap (diagnostic),every plan admissible,PASS,,4-4-6_D2000_ND52_r03
+ED_cap (diagnostic),capacity respected,PASS,,4-4-6_D2000_ND52_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,4-4-6_D2000_ND52_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2000_ND52_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,4-4-6_D2000_ND52_r03
+Baseline-MinRisk,one plan per patient,PASS,,4-4-6_D2000_ND52_r03
+Baseline-MinRisk,every plan admissible,PASS,,4-4-6_D2000_ND52_r03
+Baseline-MinRisk,capacity respected,PASS,,4-4-6_D2000_ND52_r03
+Baseline-MinRisk,TRT <= ND,PASS,,4-4-6_D2000_ND52_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2000_ND52_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-4-6_D2000_ND57_r01
+ED_cap (diagnostic),one plan per patient,PASS,,4-4-6_D2000_ND57_r01
+ED_cap (diagnostic),every plan admissible,PASS,,4-4-6_D2000_ND57_r01
+ED_cap (diagnostic),capacity respected,PASS,,4-4-6_D2000_ND57_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,4-4-6_D2000_ND57_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2000_ND57_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,4-4-6_D2000_ND57_r01
+Baseline-MinRisk,one plan per patient,PASS,,4-4-6_D2000_ND57_r01
+Baseline-MinRisk,every plan admissible,PASS,,4-4-6_D2000_ND57_r01
+Baseline-MinRisk,capacity respected,PASS,,4-4-6_D2000_ND57_r01
+Baseline-MinRisk,TRT <= ND,PASS,,4-4-6_D2000_ND57_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2000_ND57_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-4-6_D2000_ND57_r02
+ED_cap (diagnostic),one plan per patient,PASS,,4-4-6_D2000_ND57_r02
+ED_cap (diagnostic),every plan admissible,PASS,,4-4-6_D2000_ND57_r02
+ED_cap (diagnostic),capacity respected,PASS,,4-4-6_D2000_ND57_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,4-4-6_D2000_ND57_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2000_ND57_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,4-4-6_D2000_ND57_r02
+Baseline-MinRisk,one plan per patient,PASS,,4-4-6_D2000_ND57_r02
+Baseline-MinRisk,every plan admissible,PASS,,4-4-6_D2000_ND57_r02
+Baseline-MinRisk,capacity respected,PASS,,4-4-6_D2000_ND57_r02
+Baseline-MinRisk,TRT <= ND,PASS,,4-4-6_D2000_ND57_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2000_ND57_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-4-6_D2000_ND57_r03
+ED_cap (diagnostic),one plan per patient,PASS,,4-4-6_D2000_ND57_r03
+ED_cap (diagnostic),every plan admissible,PASS,,4-4-6_D2000_ND57_r03
+ED_cap (diagnostic),capacity respected,PASS,,4-4-6_D2000_ND57_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,4-4-6_D2000_ND57_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2000_ND57_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,4-4-6_D2000_ND57_r03
+Baseline-MinRisk,one plan per patient,PASS,,4-4-6_D2000_ND57_r03
+Baseline-MinRisk,every plan admissible,PASS,,4-4-6_D2000_ND57_r03
+Baseline-MinRisk,capacity respected,PASS,,4-4-6_D2000_ND57_r03
+Baseline-MinRisk,TRT <= ND,PASS,,4-4-6_D2000_ND57_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2000_ND57_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-4-6_D2500_ND52_r01
+ED_cap (diagnostic),one plan per patient,PASS,,4-4-6_D2500_ND52_r01
+ED_cap (diagnostic),every plan admissible,PASS,,4-4-6_D2500_ND52_r01
+ED_cap (diagnostic),capacity respected,PASS,,4-4-6_D2500_ND52_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,4-4-6_D2500_ND52_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2500_ND52_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,4-4-6_D2500_ND52_r01
+Baseline-MinRisk,one plan per patient,PASS,,4-4-6_D2500_ND52_r01
+Baseline-MinRisk,every plan admissible,PASS,,4-4-6_D2500_ND52_r01
+Baseline-MinRisk,capacity respected,PASS,,4-4-6_D2500_ND52_r01
+Baseline-MinRisk,TRT <= ND,PASS,,4-4-6_D2500_ND52_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2500_ND52_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-4-6_D2500_ND52_r02
+ED_cap (diagnostic),one plan per patient,PASS,,4-4-6_D2500_ND52_r02
+ED_cap (diagnostic),every plan admissible,PASS,,4-4-6_D2500_ND52_r02
+ED_cap (diagnostic),capacity respected,PASS,,4-4-6_D2500_ND52_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,4-4-6_D2500_ND52_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2500_ND52_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,4-4-6_D2500_ND52_r02
+Baseline-MinRisk,one plan per patient,PASS,,4-4-6_D2500_ND52_r02
+Baseline-MinRisk,every plan admissible,PASS,,4-4-6_D2500_ND52_r02
+Baseline-MinRisk,capacity respected,PASS,,4-4-6_D2500_ND52_r02
+Baseline-MinRisk,TRT <= ND,PASS,,4-4-6_D2500_ND52_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2500_ND52_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-4-6_D2500_ND52_r03
+ED_cap (diagnostic),one plan per patient,PASS,,4-4-6_D2500_ND52_r03
+ED_cap (diagnostic),every plan admissible,PASS,,4-4-6_D2500_ND52_r03
+ED_cap (diagnostic),capacity respected,PASS,,4-4-6_D2500_ND52_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,4-4-6_D2500_ND52_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2500_ND52_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,4-4-6_D2500_ND52_r03
+Baseline-MinRisk,one plan per patient,PASS,,4-4-6_D2500_ND52_r03
+Baseline-MinRisk,every plan admissible,PASS,,4-4-6_D2500_ND52_r03
+Baseline-MinRisk,capacity respected,PASS,,4-4-6_D2500_ND52_r03
+Baseline-MinRisk,TRT <= ND,PASS,,4-4-6_D2500_ND52_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2500_ND52_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-4-6_D2500_ND57_r01
+ED_cap (diagnostic),one plan per patient,PASS,,4-4-6_D2500_ND57_r01
+ED_cap (diagnostic),every plan admissible,PASS,,4-4-6_D2500_ND57_r01
+ED_cap (diagnostic),capacity respected,PASS,,4-4-6_D2500_ND57_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,4-4-6_D2500_ND57_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2500_ND57_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,4-4-6_D2500_ND57_r01
+Baseline-MinRisk,one plan per patient,PASS,,4-4-6_D2500_ND57_r01
+Baseline-MinRisk,every plan admissible,PASS,,4-4-6_D2500_ND57_r01
+Baseline-MinRisk,capacity respected,PASS,,4-4-6_D2500_ND57_r01
+Baseline-MinRisk,TRT <= ND,PASS,,4-4-6_D2500_ND57_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2500_ND57_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-4-6_D2500_ND57_r02
+ED_cap (diagnostic),one plan per patient,PASS,,4-4-6_D2500_ND57_r02
+ED_cap (diagnostic),every plan admissible,PASS,,4-4-6_D2500_ND57_r02
+ED_cap (diagnostic),capacity respected,PASS,,4-4-6_D2500_ND57_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,4-4-6_D2500_ND57_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2500_ND57_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,4-4-6_D2500_ND57_r02
+Baseline-MinRisk,one plan per patient,PASS,,4-4-6_D2500_ND57_r02
+Baseline-MinRisk,every plan admissible,PASS,,4-4-6_D2500_ND57_r02
+Baseline-MinRisk,capacity respected,PASS,,4-4-6_D2500_ND57_r02
+Baseline-MinRisk,TRT <= ND,PASS,,4-4-6_D2500_ND57_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2500_ND57_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-4-6_D2500_ND57_r03
+ED_cap (diagnostic),one plan per patient,PASS,,4-4-6_D2500_ND57_r03
+ED_cap (diagnostic),every plan admissible,PASS,,4-4-6_D2500_ND57_r03
+ED_cap (diagnostic),capacity respected,PASS,,4-4-6_D2500_ND57_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,4-4-6_D2500_ND57_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2500_ND57_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,4-4-6_D2500_ND57_r03
+Baseline-MinRisk,one plan per patient,PASS,,4-4-6_D2500_ND57_r03
+Baseline-MinRisk,every plan admissible,PASS,,4-4-6_D2500_ND57_r03
+Baseline-MinRisk,capacity respected,PASS,,4-4-6_D2500_ND57_r03
+Baseline-MinRisk,TRT <= ND,PASS,,4-4-6_D2500_ND57_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-4-6_D2500_ND57_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-4-6_D3000_ND52_r01
+ED_cap (diagnostic),one plan per patient,PASS,,4-4-6_D3000_ND52_r01
+ED_cap (diagnostic),every plan admissible,PASS,,4-4-6_D3000_ND52_r01
+ED_cap (diagnostic),capacity respected,PASS,,4-4-6_D3000_ND52_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,4-4-6_D3000_ND52_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-4-6_D3000_ND52_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,4-4-6_D3000_ND52_r01
+Baseline-MinRisk,one plan per patient,PASS,,4-4-6_D3000_ND52_r01
+Baseline-MinRisk,every plan admissible,PASS,,4-4-6_D3000_ND52_r01
+Baseline-MinRisk,capacity respected,PASS,,4-4-6_D3000_ND52_r01
+Baseline-MinRisk,TRT <= ND,PASS,,4-4-6_D3000_ND52_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-4-6_D3000_ND52_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-4-6_D3000_ND52_r02
+ED_cap (diagnostic),one plan per patient,PASS,,4-4-6_D3000_ND52_r02
+ED_cap (diagnostic),every plan admissible,PASS,,4-4-6_D3000_ND52_r02
+ED_cap (diagnostic),capacity respected,PASS,,4-4-6_D3000_ND52_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,4-4-6_D3000_ND52_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-4-6_D3000_ND52_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,4-4-6_D3000_ND52_r02
+Baseline-MinRisk,one plan per patient,PASS,,4-4-6_D3000_ND52_r02
+Baseline-MinRisk,every plan admissible,PASS,,4-4-6_D3000_ND52_r02
+Baseline-MinRisk,capacity respected,PASS,,4-4-6_D3000_ND52_r02
+Baseline-MinRisk,TRT <= ND,PASS,,4-4-6_D3000_ND52_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-4-6_D3000_ND52_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-4-6_D3000_ND52_r03
+ED_cap (diagnostic),one plan per patient,PASS,,4-4-6_D3000_ND52_r03
+ED_cap (diagnostic),every plan admissible,PASS,,4-4-6_D3000_ND52_r03
+ED_cap (diagnostic),capacity respected,PASS,,4-4-6_D3000_ND52_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,4-4-6_D3000_ND52_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-4-6_D3000_ND52_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,4-4-6_D3000_ND52_r03
+Baseline-MinRisk,one plan per patient,PASS,,4-4-6_D3000_ND52_r03
+Baseline-MinRisk,every plan admissible,PASS,,4-4-6_D3000_ND52_r03
+Baseline-MinRisk,capacity respected,PASS,,4-4-6_D3000_ND52_r03
+Baseline-MinRisk,TRT <= ND,PASS,,4-4-6_D3000_ND52_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-4-6_D3000_ND52_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-4-6_D3000_ND57_r01
+ED_cap (diagnostic),one plan per patient,PASS,,4-4-6_D3000_ND57_r01
+ED_cap (diagnostic),every plan admissible,PASS,,4-4-6_D3000_ND57_r01
+ED_cap (diagnostic),capacity respected,PASS,,4-4-6_D3000_ND57_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,4-4-6_D3000_ND57_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-4-6_D3000_ND57_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,4-4-6_D3000_ND57_r01
+Baseline-MinRisk,one plan per patient,PASS,,4-4-6_D3000_ND57_r01
+Baseline-MinRisk,every plan admissible,PASS,,4-4-6_D3000_ND57_r01
+Baseline-MinRisk,capacity respected,PASS,,4-4-6_D3000_ND57_r01
+Baseline-MinRisk,TRT <= ND,PASS,,4-4-6_D3000_ND57_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-4-6_D3000_ND57_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-4-6_D3000_ND57_r02
+ED_cap (diagnostic),one plan per patient,PASS,,4-4-6_D3000_ND57_r02
+ED_cap (diagnostic),every plan admissible,PASS,,4-4-6_D3000_ND57_r02
+ED_cap (diagnostic),capacity respected,PASS,,4-4-6_D3000_ND57_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,4-4-6_D3000_ND57_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-4-6_D3000_ND57_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,4-4-6_D3000_ND57_r02
+Baseline-MinRisk,one plan per patient,PASS,,4-4-6_D3000_ND57_r02
+Baseline-MinRisk,every plan admissible,PASS,,4-4-6_D3000_ND57_r02
+Baseline-MinRisk,capacity respected,PASS,,4-4-6_D3000_ND57_r02
+Baseline-MinRisk,TRT <= ND,PASS,,4-4-6_D3000_ND57_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-4-6_D3000_ND57_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-4-6_D3000_ND57_r03
+ED_cap (diagnostic),one plan per patient,PASS,,4-4-6_D3000_ND57_r03
+ED_cap (diagnostic),every plan admissible,PASS,,4-4-6_D3000_ND57_r03
+ED_cap (diagnostic),capacity respected,PASS,,4-4-6_D3000_ND57_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,4-4-6_D3000_ND57_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-4-6_D3000_ND57_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,4-4-6_D3000_ND57_r03
+Baseline-MinRisk,one plan per patient,PASS,,4-4-6_D3000_ND57_r03
+Baseline-MinRisk,every plan admissible,PASS,,4-4-6_D3000_ND57_r03
+Baseline-MinRisk,capacity respected,PASS,,4-4-6_D3000_ND57_r03
+Baseline-MinRisk,TRT <= ND,PASS,,4-4-6_D3000_ND57_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-4-6_D3000_ND57_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-6_D2000_ND52_r01
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-6_D2000_ND52_r01
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-6_D2000_ND52_r01
+ED_cap (diagnostic),capacity respected,PASS,,4-2-6_D2000_ND52_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-6_D2000_ND52_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2000_ND52_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-6_D2000_ND52_r01
+Baseline-MinRisk,one plan per patient,PASS,,4-2-6_D2000_ND52_r01
+Baseline-MinRisk,every plan admissible,PASS,,4-2-6_D2000_ND52_r01
+Baseline-MinRisk,capacity respected,PASS,,4-2-6_D2000_ND52_r01
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-6_D2000_ND52_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2000_ND52_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-6_D2000_ND52_r02
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-6_D2000_ND52_r02
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-6_D2000_ND52_r02
+ED_cap (diagnostic),capacity respected,PASS,,4-2-6_D2000_ND52_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-6_D2000_ND52_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2000_ND52_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-6_D2000_ND52_r02
+Baseline-MinRisk,one plan per patient,PASS,,4-2-6_D2000_ND52_r02
+Baseline-MinRisk,every plan admissible,PASS,,4-2-6_D2000_ND52_r02
+Baseline-MinRisk,capacity respected,PASS,,4-2-6_D2000_ND52_r02
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-6_D2000_ND52_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2000_ND52_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-6_D2000_ND52_r03
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-6_D2000_ND52_r03
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-6_D2000_ND52_r03
+ED_cap (diagnostic),capacity respected,PASS,,4-2-6_D2000_ND52_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-6_D2000_ND52_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2000_ND52_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-6_D2000_ND52_r03
+Baseline-MinRisk,one plan per patient,PASS,,4-2-6_D2000_ND52_r03
+Baseline-MinRisk,every plan admissible,PASS,,4-2-6_D2000_ND52_r03
+Baseline-MinRisk,capacity respected,PASS,,4-2-6_D2000_ND52_r03
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-6_D2000_ND52_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2000_ND52_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-6_D2000_ND57_r01
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-6_D2000_ND57_r01
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-6_D2000_ND57_r01
+ED_cap (diagnostic),capacity respected,PASS,,4-2-6_D2000_ND57_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-6_D2000_ND57_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2000_ND57_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-6_D2000_ND57_r01
+Baseline-MinRisk,one plan per patient,PASS,,4-2-6_D2000_ND57_r01
+Baseline-MinRisk,every plan admissible,PASS,,4-2-6_D2000_ND57_r01
+Baseline-MinRisk,capacity respected,PASS,,4-2-6_D2000_ND57_r01
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-6_D2000_ND57_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2000_ND57_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-6_D2000_ND57_r02
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-6_D2000_ND57_r02
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-6_D2000_ND57_r02
+ED_cap (diagnostic),capacity respected,PASS,,4-2-6_D2000_ND57_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-6_D2000_ND57_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2000_ND57_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-6_D2000_ND57_r02
+Baseline-MinRisk,one plan per patient,PASS,,4-2-6_D2000_ND57_r02
+Baseline-MinRisk,every plan admissible,PASS,,4-2-6_D2000_ND57_r02
+Baseline-MinRisk,capacity respected,PASS,,4-2-6_D2000_ND57_r02
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-6_D2000_ND57_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2000_ND57_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-6_D2000_ND57_r03
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-6_D2000_ND57_r03
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-6_D2000_ND57_r03
+ED_cap (diagnostic),capacity respected,PASS,,4-2-6_D2000_ND57_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-6_D2000_ND57_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2000_ND57_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-6_D2000_ND57_r03
+Baseline-MinRisk,one plan per patient,PASS,,4-2-6_D2000_ND57_r03
+Baseline-MinRisk,every plan admissible,PASS,,4-2-6_D2000_ND57_r03
+Baseline-MinRisk,capacity respected,PASS,,4-2-6_D2000_ND57_r03
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-6_D2000_ND57_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2000_ND57_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-6_D2500_ND52_r01
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-6_D2500_ND52_r01
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-6_D2500_ND52_r01
+ED_cap (diagnostic),capacity respected,PASS,,4-2-6_D2500_ND52_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-6_D2500_ND52_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2500_ND52_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-6_D2500_ND52_r01
+Baseline-MinRisk,one plan per patient,PASS,,4-2-6_D2500_ND52_r01
+Baseline-MinRisk,every plan admissible,PASS,,4-2-6_D2500_ND52_r01
+Baseline-MinRisk,capacity respected,PASS,,4-2-6_D2500_ND52_r01
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-6_D2500_ND52_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2500_ND52_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-6_D2500_ND52_r02
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-6_D2500_ND52_r02
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-6_D2500_ND52_r02
+ED_cap (diagnostic),capacity respected,PASS,,4-2-6_D2500_ND52_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-6_D2500_ND52_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2500_ND52_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-6_D2500_ND52_r02
+Baseline-MinRisk,one plan per patient,PASS,,4-2-6_D2500_ND52_r02
+Baseline-MinRisk,every plan admissible,PASS,,4-2-6_D2500_ND52_r02
+Baseline-MinRisk,capacity respected,PASS,,4-2-6_D2500_ND52_r02
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-6_D2500_ND52_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2500_ND52_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-6_D2500_ND52_r03
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-6_D2500_ND52_r03
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-6_D2500_ND52_r03
+ED_cap (diagnostic),capacity respected,PASS,,4-2-6_D2500_ND52_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-6_D2500_ND52_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2500_ND52_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-6_D2500_ND52_r03
+Baseline-MinRisk,one plan per patient,PASS,,4-2-6_D2500_ND52_r03
+Baseline-MinRisk,every plan admissible,PASS,,4-2-6_D2500_ND52_r03
+Baseline-MinRisk,capacity respected,PASS,,4-2-6_D2500_ND52_r03
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-6_D2500_ND52_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2500_ND52_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-6_D2500_ND57_r01
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-6_D2500_ND57_r01
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-6_D2500_ND57_r01
+ED_cap (diagnostic),capacity respected,PASS,,4-2-6_D2500_ND57_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-6_D2500_ND57_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2500_ND57_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-6_D2500_ND57_r01
+Baseline-MinRisk,one plan per patient,PASS,,4-2-6_D2500_ND57_r01
+Baseline-MinRisk,every plan admissible,PASS,,4-2-6_D2500_ND57_r01
+Baseline-MinRisk,capacity respected,PASS,,4-2-6_D2500_ND57_r01
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-6_D2500_ND57_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2500_ND57_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-6_D2500_ND57_r02
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-6_D2500_ND57_r02
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-6_D2500_ND57_r02
+ED_cap (diagnostic),capacity respected,PASS,,4-2-6_D2500_ND57_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-6_D2500_ND57_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2500_ND57_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-6_D2500_ND57_r02
+Baseline-MinRisk,one plan per patient,PASS,,4-2-6_D2500_ND57_r02
+Baseline-MinRisk,every plan admissible,PASS,,4-2-6_D2500_ND57_r02
+Baseline-MinRisk,capacity respected,PASS,,4-2-6_D2500_ND57_r02
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-6_D2500_ND57_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2500_ND57_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-6_D2500_ND57_r03
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-6_D2500_ND57_r03
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-6_D2500_ND57_r03
+ED_cap (diagnostic),capacity respected,PASS,,4-2-6_D2500_ND57_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-6_D2500_ND57_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2500_ND57_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-6_D2500_ND57_r03
+Baseline-MinRisk,one plan per patient,PASS,,4-2-6_D2500_ND57_r03
+Baseline-MinRisk,every plan admissible,PASS,,4-2-6_D2500_ND57_r03
+Baseline-MinRisk,capacity respected,PASS,,4-2-6_D2500_ND57_r03
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-6_D2500_ND57_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-6_D2500_ND57_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-6_D3000_ND52_r01
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-6_D3000_ND52_r01
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-6_D3000_ND52_r01
+ED_cap (diagnostic),capacity respected,PASS,,4-2-6_D3000_ND52_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-6_D3000_ND52_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-6_D3000_ND52_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-6_D3000_ND52_r01
+Baseline-MinRisk,one plan per patient,PASS,,4-2-6_D3000_ND52_r01
+Baseline-MinRisk,every plan admissible,PASS,,4-2-6_D3000_ND52_r01
+Baseline-MinRisk,capacity respected,PASS,,4-2-6_D3000_ND52_r01
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-6_D3000_ND52_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-6_D3000_ND52_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-6_D3000_ND52_r02
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-6_D3000_ND52_r02
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-6_D3000_ND52_r02
+ED_cap (diagnostic),capacity respected,PASS,,4-2-6_D3000_ND52_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-6_D3000_ND52_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-6_D3000_ND52_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-6_D3000_ND52_r02
+Baseline-MinRisk,one plan per patient,PASS,,4-2-6_D3000_ND52_r02
+Baseline-MinRisk,every plan admissible,PASS,,4-2-6_D3000_ND52_r02
+Baseline-MinRisk,capacity respected,PASS,,4-2-6_D3000_ND52_r02
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-6_D3000_ND52_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-6_D3000_ND52_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-6_D3000_ND52_r03
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-6_D3000_ND52_r03
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-6_D3000_ND52_r03
+ED_cap (diagnostic),capacity respected,PASS,,4-2-6_D3000_ND52_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-6_D3000_ND52_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-6_D3000_ND52_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-6_D3000_ND52_r03
+Baseline-MinRisk,one plan per patient,PASS,,4-2-6_D3000_ND52_r03
+Baseline-MinRisk,every plan admissible,PASS,,4-2-6_D3000_ND52_r03
+Baseline-MinRisk,capacity respected,PASS,,4-2-6_D3000_ND52_r03
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-6_D3000_ND52_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-6_D3000_ND52_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-6_D3000_ND57_r01
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-6_D3000_ND57_r01
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-6_D3000_ND57_r01
+ED_cap (diagnostic),capacity respected,PASS,,4-2-6_D3000_ND57_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-6_D3000_ND57_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-6_D3000_ND57_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-6_D3000_ND57_r01
+Baseline-MinRisk,one plan per patient,PASS,,4-2-6_D3000_ND57_r01
+Baseline-MinRisk,every plan admissible,PASS,,4-2-6_D3000_ND57_r01
+Baseline-MinRisk,capacity respected,PASS,,4-2-6_D3000_ND57_r01
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-6_D3000_ND57_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-6_D3000_ND57_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-6_D3000_ND57_r02
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-6_D3000_ND57_r02
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-6_D3000_ND57_r02
+ED_cap (diagnostic),capacity respected,PASS,,4-2-6_D3000_ND57_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-6_D3000_ND57_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-6_D3000_ND57_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-6_D3000_ND57_r02
+Baseline-MinRisk,one plan per patient,PASS,,4-2-6_D3000_ND57_r02
+Baseline-MinRisk,every plan admissible,PASS,,4-2-6_D3000_ND57_r02
+Baseline-MinRisk,capacity respected,PASS,,4-2-6_D3000_ND57_r02
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-6_D3000_ND57_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-6_D3000_ND57_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,4-2-6_D3000_ND57_r03
+ED_cap (diagnostic),one plan per patient,PASS,,4-2-6_D3000_ND57_r03
+ED_cap (diagnostic),every plan admissible,PASS,,4-2-6_D3000_ND57_r03
+ED_cap (diagnostic),capacity respected,PASS,,4-2-6_D3000_ND57_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,4-2-6_D3000_ND57_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,4-2-6_D3000_ND57_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,4-2-6_D3000_ND57_r03
+Baseline-MinRisk,one plan per patient,PASS,,4-2-6_D3000_ND57_r03
+Baseline-MinRisk,every plan admissible,PASS,,4-2-6_D3000_ND57_r03
+Baseline-MinRisk,capacity respected,PASS,,4-2-6_D3000_ND57_r03
+Baseline-MinRisk,TRT <= ND,PASS,,4-2-6_D3000_ND57_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,4-2-6_D3000_ND57_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-4-10_D2000_ND52_r01
+ED_cap (diagnostic),one plan per patient,PASS,,3-4-10_D2000_ND52_r01
+ED_cap (diagnostic),every plan admissible,PASS,,3-4-10_D2000_ND52_r01
+ED_cap (diagnostic),capacity respected,PASS,,3-4-10_D2000_ND52_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,3-4-10_D2000_ND52_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2000_ND52_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,3-4-10_D2000_ND52_r01
+Baseline-MinRisk,one plan per patient,PASS,,3-4-10_D2000_ND52_r01
+Baseline-MinRisk,every plan admissible,PASS,,3-4-10_D2000_ND52_r01
+Baseline-MinRisk,capacity respected,PASS,,3-4-10_D2000_ND52_r01
+Baseline-MinRisk,TRT <= ND,PASS,,3-4-10_D2000_ND52_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2000_ND52_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-4-10_D2000_ND52_r02
+ED_cap (diagnostic),one plan per patient,PASS,,3-4-10_D2000_ND52_r02
+ED_cap (diagnostic),every plan admissible,PASS,,3-4-10_D2000_ND52_r02
+ED_cap (diagnostic),capacity respected,PASS,,3-4-10_D2000_ND52_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,3-4-10_D2000_ND52_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2000_ND52_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,3-4-10_D2000_ND52_r02
+Baseline-MinRisk,one plan per patient,PASS,,3-4-10_D2000_ND52_r02
+Baseline-MinRisk,every plan admissible,PASS,,3-4-10_D2000_ND52_r02
+Baseline-MinRisk,capacity respected,PASS,,3-4-10_D2000_ND52_r02
+Baseline-MinRisk,TRT <= ND,PASS,,3-4-10_D2000_ND52_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2000_ND52_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-4-10_D2000_ND52_r03
+ED_cap (diagnostic),one plan per patient,PASS,,3-4-10_D2000_ND52_r03
+ED_cap (diagnostic),every plan admissible,PASS,,3-4-10_D2000_ND52_r03
+ED_cap (diagnostic),capacity respected,PASS,,3-4-10_D2000_ND52_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,3-4-10_D2000_ND52_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2000_ND52_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,3-4-10_D2000_ND52_r03
+Baseline-MinRisk,one plan per patient,PASS,,3-4-10_D2000_ND52_r03
+Baseline-MinRisk,every plan admissible,PASS,,3-4-10_D2000_ND52_r03
+Baseline-MinRisk,capacity respected,PASS,,3-4-10_D2000_ND52_r03
+Baseline-MinRisk,TRT <= ND,PASS,,3-4-10_D2000_ND52_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2000_ND52_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-4-10_D2000_ND57_r01
+ED_cap (diagnostic),one plan per patient,PASS,,3-4-10_D2000_ND57_r01
+ED_cap (diagnostic),every plan admissible,PASS,,3-4-10_D2000_ND57_r01
+ED_cap (diagnostic),capacity respected,PASS,,3-4-10_D2000_ND57_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,3-4-10_D2000_ND57_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2000_ND57_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,3-4-10_D2000_ND57_r01
+Baseline-MinRisk,one plan per patient,PASS,,3-4-10_D2000_ND57_r01
+Baseline-MinRisk,every plan admissible,PASS,,3-4-10_D2000_ND57_r01
+Baseline-MinRisk,capacity respected,PASS,,3-4-10_D2000_ND57_r01
+Baseline-MinRisk,TRT <= ND,PASS,,3-4-10_D2000_ND57_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2000_ND57_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-4-10_D2000_ND57_r02
+ED_cap (diagnostic),one plan per patient,PASS,,3-4-10_D2000_ND57_r02
+ED_cap (diagnostic),every plan admissible,PASS,,3-4-10_D2000_ND57_r02
+ED_cap (diagnostic),capacity respected,PASS,,3-4-10_D2000_ND57_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,3-4-10_D2000_ND57_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2000_ND57_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,3-4-10_D2000_ND57_r02
+Baseline-MinRisk,one plan per patient,PASS,,3-4-10_D2000_ND57_r02
+Baseline-MinRisk,every plan admissible,PASS,,3-4-10_D2000_ND57_r02
+Baseline-MinRisk,capacity respected,PASS,,3-4-10_D2000_ND57_r02
+Baseline-MinRisk,TRT <= ND,PASS,,3-4-10_D2000_ND57_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2000_ND57_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-4-10_D2000_ND57_r03
+ED_cap (diagnostic),one plan per patient,PASS,,3-4-10_D2000_ND57_r03
+ED_cap (diagnostic),every plan admissible,PASS,,3-4-10_D2000_ND57_r03
+ED_cap (diagnostic),capacity respected,PASS,,3-4-10_D2000_ND57_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,3-4-10_D2000_ND57_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2000_ND57_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,3-4-10_D2000_ND57_r03
+Baseline-MinRisk,one plan per patient,PASS,,3-4-10_D2000_ND57_r03
+Baseline-MinRisk,every plan admissible,PASS,,3-4-10_D2000_ND57_r03
+Baseline-MinRisk,capacity respected,PASS,,3-4-10_D2000_ND57_r03
+Baseline-MinRisk,TRT <= ND,PASS,,3-4-10_D2000_ND57_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2000_ND57_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-4-10_D2500_ND52_r01
+ED_cap (diagnostic),one plan per patient,PASS,,3-4-10_D2500_ND52_r01
+ED_cap (diagnostic),every plan admissible,PASS,,3-4-10_D2500_ND52_r01
+ED_cap (diagnostic),capacity respected,PASS,,3-4-10_D2500_ND52_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,3-4-10_D2500_ND52_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2500_ND52_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,3-4-10_D2500_ND52_r01
+Baseline-MinRisk,one plan per patient,PASS,,3-4-10_D2500_ND52_r01
+Baseline-MinRisk,every plan admissible,PASS,,3-4-10_D2500_ND52_r01
+Baseline-MinRisk,capacity respected,PASS,,3-4-10_D2500_ND52_r01
+Baseline-MinRisk,TRT <= ND,PASS,,3-4-10_D2500_ND52_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2500_ND52_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-4-10_D2500_ND52_r02
+ED_cap (diagnostic),one plan per patient,PASS,,3-4-10_D2500_ND52_r02
+ED_cap (diagnostic),every plan admissible,PASS,,3-4-10_D2500_ND52_r02
+ED_cap (diagnostic),capacity respected,PASS,,3-4-10_D2500_ND52_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,3-4-10_D2500_ND52_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2500_ND52_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,3-4-10_D2500_ND52_r02
+Baseline-MinRisk,one plan per patient,PASS,,3-4-10_D2500_ND52_r02
+Baseline-MinRisk,every plan admissible,PASS,,3-4-10_D2500_ND52_r02
+Baseline-MinRisk,capacity respected,PASS,,3-4-10_D2500_ND52_r02
+Baseline-MinRisk,TRT <= ND,PASS,,3-4-10_D2500_ND52_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2500_ND52_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-4-10_D2500_ND52_r03
+ED_cap (diagnostic),one plan per patient,PASS,,3-4-10_D2500_ND52_r03
+ED_cap (diagnostic),every plan admissible,PASS,,3-4-10_D2500_ND52_r03
+ED_cap (diagnostic),capacity respected,PASS,,3-4-10_D2500_ND52_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,3-4-10_D2500_ND52_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2500_ND52_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,3-4-10_D2500_ND52_r03
+Baseline-MinRisk,one plan per patient,PASS,,3-4-10_D2500_ND52_r03
+Baseline-MinRisk,every plan admissible,PASS,,3-4-10_D2500_ND52_r03
+Baseline-MinRisk,capacity respected,PASS,,3-4-10_D2500_ND52_r03
+Baseline-MinRisk,TRT <= ND,PASS,,3-4-10_D2500_ND52_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2500_ND52_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-4-10_D2500_ND57_r01
+ED_cap (diagnostic),one plan per patient,PASS,,3-4-10_D2500_ND57_r01
+ED_cap (diagnostic),every plan admissible,PASS,,3-4-10_D2500_ND57_r01
+ED_cap (diagnostic),capacity respected,PASS,,3-4-10_D2500_ND57_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,3-4-10_D2500_ND57_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2500_ND57_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,3-4-10_D2500_ND57_r01
+Baseline-MinRisk,one plan per patient,PASS,,3-4-10_D2500_ND57_r01
+Baseline-MinRisk,every plan admissible,PASS,,3-4-10_D2500_ND57_r01
+Baseline-MinRisk,capacity respected,PASS,,3-4-10_D2500_ND57_r01
+Baseline-MinRisk,TRT <= ND,PASS,,3-4-10_D2500_ND57_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2500_ND57_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-4-10_D2500_ND57_r02
+ED_cap (diagnostic),one plan per patient,PASS,,3-4-10_D2500_ND57_r02
+ED_cap (diagnostic),every plan admissible,PASS,,3-4-10_D2500_ND57_r02
+ED_cap (diagnostic),capacity respected,PASS,,3-4-10_D2500_ND57_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,3-4-10_D2500_ND57_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2500_ND57_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,3-4-10_D2500_ND57_r02
+Baseline-MinRisk,one plan per patient,PASS,,3-4-10_D2500_ND57_r02
+Baseline-MinRisk,every plan admissible,PASS,,3-4-10_D2500_ND57_r02
+Baseline-MinRisk,capacity respected,PASS,,3-4-10_D2500_ND57_r02
+Baseline-MinRisk,TRT <= ND,PASS,,3-4-10_D2500_ND57_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2500_ND57_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-4-10_D2500_ND57_r03
+ED_cap (diagnostic),one plan per patient,PASS,,3-4-10_D2500_ND57_r03
+ED_cap (diagnostic),every plan admissible,PASS,,3-4-10_D2500_ND57_r03
+ED_cap (diagnostic),capacity respected,PASS,,3-4-10_D2500_ND57_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,3-4-10_D2500_ND57_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2500_ND57_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,3-4-10_D2500_ND57_r03
+Baseline-MinRisk,one plan per patient,PASS,,3-4-10_D2500_ND57_r03
+Baseline-MinRisk,every plan admissible,PASS,,3-4-10_D2500_ND57_r03
+Baseline-MinRisk,capacity respected,PASS,,3-4-10_D2500_ND57_r03
+Baseline-MinRisk,TRT <= ND,PASS,,3-4-10_D2500_ND57_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-4-10_D2500_ND57_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-4-10_D3000_ND52_r01
+ED_cap (diagnostic),one plan per patient,PASS,,3-4-10_D3000_ND52_r01
+ED_cap (diagnostic),every plan admissible,PASS,,3-4-10_D3000_ND52_r01
+ED_cap (diagnostic),capacity respected,PASS,,3-4-10_D3000_ND52_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,3-4-10_D3000_ND52_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-4-10_D3000_ND52_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,3-4-10_D3000_ND52_r01
+Baseline-MinRisk,one plan per patient,PASS,,3-4-10_D3000_ND52_r01
+Baseline-MinRisk,every plan admissible,PASS,,3-4-10_D3000_ND52_r01
+Baseline-MinRisk,capacity respected,PASS,,3-4-10_D3000_ND52_r01
+Baseline-MinRisk,TRT <= ND,PASS,,3-4-10_D3000_ND52_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-4-10_D3000_ND52_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-4-10_D3000_ND52_r02
+ED_cap (diagnostic),one plan per patient,PASS,,3-4-10_D3000_ND52_r02
+ED_cap (diagnostic),every plan admissible,PASS,,3-4-10_D3000_ND52_r02
+ED_cap (diagnostic),capacity respected,PASS,,3-4-10_D3000_ND52_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,3-4-10_D3000_ND52_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-4-10_D3000_ND52_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,3-4-10_D3000_ND52_r02
+Baseline-MinRisk,one plan per patient,PASS,,3-4-10_D3000_ND52_r02
+Baseline-MinRisk,every plan admissible,PASS,,3-4-10_D3000_ND52_r02
+Baseline-MinRisk,capacity respected,PASS,,3-4-10_D3000_ND52_r02
+Baseline-MinRisk,TRT <= ND,PASS,,3-4-10_D3000_ND52_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-4-10_D3000_ND52_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-4-10_D3000_ND52_r03
+ED_cap (diagnostic),one plan per patient,PASS,,3-4-10_D3000_ND52_r03
+ED_cap (diagnostic),every plan admissible,PASS,,3-4-10_D3000_ND52_r03
+ED_cap (diagnostic),capacity respected,PASS,,3-4-10_D3000_ND52_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,3-4-10_D3000_ND52_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-4-10_D3000_ND52_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,3-4-10_D3000_ND52_r03
+Baseline-MinRisk,one plan per patient,PASS,,3-4-10_D3000_ND52_r03
+Baseline-MinRisk,every plan admissible,PASS,,3-4-10_D3000_ND52_r03
+Baseline-MinRisk,capacity respected,PASS,,3-4-10_D3000_ND52_r03
+Baseline-MinRisk,TRT <= ND,PASS,,3-4-10_D3000_ND52_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-4-10_D3000_ND52_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-4-10_D3000_ND57_r01
+ED_cap (diagnostic),one plan per patient,PASS,,3-4-10_D3000_ND57_r01
+ED_cap (diagnostic),every plan admissible,PASS,,3-4-10_D3000_ND57_r01
+ED_cap (diagnostic),capacity respected,PASS,,3-4-10_D3000_ND57_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,3-4-10_D3000_ND57_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-4-10_D3000_ND57_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,3-4-10_D3000_ND57_r01
+Baseline-MinRisk,one plan per patient,PASS,,3-4-10_D3000_ND57_r01
+Baseline-MinRisk,every plan admissible,PASS,,3-4-10_D3000_ND57_r01
+Baseline-MinRisk,capacity respected,PASS,,3-4-10_D3000_ND57_r01
+Baseline-MinRisk,TRT <= ND,PASS,,3-4-10_D3000_ND57_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-4-10_D3000_ND57_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-4-10_D3000_ND57_r02
+ED_cap (diagnostic),one plan per patient,PASS,,3-4-10_D3000_ND57_r02
+ED_cap (diagnostic),every plan admissible,PASS,,3-4-10_D3000_ND57_r02
+ED_cap (diagnostic),capacity respected,PASS,,3-4-10_D3000_ND57_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,3-4-10_D3000_ND57_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-4-10_D3000_ND57_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,3-4-10_D3000_ND57_r02
+Baseline-MinRisk,one plan per patient,PASS,,3-4-10_D3000_ND57_r02
+Baseline-MinRisk,every plan admissible,PASS,,3-4-10_D3000_ND57_r02
+Baseline-MinRisk,capacity respected,PASS,,3-4-10_D3000_ND57_r02
+Baseline-MinRisk,TRT <= ND,PASS,,3-4-10_D3000_ND57_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-4-10_D3000_ND57_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-4-10_D3000_ND57_r03
+ED_cap (diagnostic),one plan per patient,PASS,,3-4-10_D3000_ND57_r03
+ED_cap (diagnostic),every plan admissible,PASS,,3-4-10_D3000_ND57_r03
+ED_cap (diagnostic),capacity respected,PASS,,3-4-10_D3000_ND57_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,3-4-10_D3000_ND57_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-4-10_D3000_ND57_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,3-4-10_D3000_ND57_r03
+Baseline-MinRisk,one plan per patient,PASS,,3-4-10_D3000_ND57_r03
+Baseline-MinRisk,every plan admissible,PASS,,3-4-10_D3000_ND57_r03
+Baseline-MinRisk,capacity respected,PASS,,3-4-10_D3000_ND57_r03
+Baseline-MinRisk,TRT <= ND,PASS,,3-4-10_D3000_ND57_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-4-10_D3000_ND57_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-2-10_D2000_ND52_r01
+ED_cap (diagnostic),one plan per patient,PASS,,3-2-10_D2000_ND52_r01
+ED_cap (diagnostic),every plan admissible,PASS,,3-2-10_D2000_ND52_r01
+ED_cap (diagnostic),capacity respected,PASS,,3-2-10_D2000_ND52_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,3-2-10_D2000_ND52_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2000_ND52_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,3-2-10_D2000_ND52_r01
+Baseline-MinRisk,one plan per patient,PASS,,3-2-10_D2000_ND52_r01
+Baseline-MinRisk,every plan admissible,PASS,,3-2-10_D2000_ND52_r01
+Baseline-MinRisk,capacity respected,PASS,,3-2-10_D2000_ND52_r01
+Baseline-MinRisk,TRT <= ND,PASS,,3-2-10_D2000_ND52_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2000_ND52_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-2-10_D2000_ND52_r02
+ED_cap (diagnostic),one plan per patient,PASS,,3-2-10_D2000_ND52_r02
+ED_cap (diagnostic),every plan admissible,PASS,,3-2-10_D2000_ND52_r02
+ED_cap (diagnostic),capacity respected,PASS,,3-2-10_D2000_ND52_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,3-2-10_D2000_ND52_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2000_ND52_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,3-2-10_D2000_ND52_r02
+Baseline-MinRisk,one plan per patient,PASS,,3-2-10_D2000_ND52_r02
+Baseline-MinRisk,every plan admissible,PASS,,3-2-10_D2000_ND52_r02
+Baseline-MinRisk,capacity respected,PASS,,3-2-10_D2000_ND52_r02
+Baseline-MinRisk,TRT <= ND,PASS,,3-2-10_D2000_ND52_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2000_ND52_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-2-10_D2000_ND52_r03
+ED_cap (diagnostic),one plan per patient,PASS,,3-2-10_D2000_ND52_r03
+ED_cap (diagnostic),every plan admissible,PASS,,3-2-10_D2000_ND52_r03
+ED_cap (diagnostic),capacity respected,PASS,,3-2-10_D2000_ND52_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,3-2-10_D2000_ND52_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2000_ND52_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,3-2-10_D2000_ND52_r03
+Baseline-MinRisk,one plan per patient,PASS,,3-2-10_D2000_ND52_r03
+Baseline-MinRisk,every plan admissible,PASS,,3-2-10_D2000_ND52_r03
+Baseline-MinRisk,capacity respected,PASS,,3-2-10_D2000_ND52_r03
+Baseline-MinRisk,TRT <= ND,PASS,,3-2-10_D2000_ND52_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2000_ND52_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-2-10_D2000_ND57_r01
+ED_cap (diagnostic),one plan per patient,PASS,,3-2-10_D2000_ND57_r01
+ED_cap (diagnostic),every plan admissible,PASS,,3-2-10_D2000_ND57_r01
+ED_cap (diagnostic),capacity respected,PASS,,3-2-10_D2000_ND57_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,3-2-10_D2000_ND57_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2000_ND57_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,3-2-10_D2000_ND57_r01
+Baseline-MinRisk,one plan per patient,PASS,,3-2-10_D2000_ND57_r01
+Baseline-MinRisk,every plan admissible,PASS,,3-2-10_D2000_ND57_r01
+Baseline-MinRisk,capacity respected,PASS,,3-2-10_D2000_ND57_r01
+Baseline-MinRisk,TRT <= ND,PASS,,3-2-10_D2000_ND57_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2000_ND57_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-2-10_D2000_ND57_r02
+ED_cap (diagnostic),one plan per patient,PASS,,3-2-10_D2000_ND57_r02
+ED_cap (diagnostic),every plan admissible,PASS,,3-2-10_D2000_ND57_r02
+ED_cap (diagnostic),capacity respected,PASS,,3-2-10_D2000_ND57_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,3-2-10_D2000_ND57_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2000_ND57_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,3-2-10_D2000_ND57_r02
+Baseline-MinRisk,one plan per patient,PASS,,3-2-10_D2000_ND57_r02
+Baseline-MinRisk,every plan admissible,PASS,,3-2-10_D2000_ND57_r02
+Baseline-MinRisk,capacity respected,PASS,,3-2-10_D2000_ND57_r02
+Baseline-MinRisk,TRT <= ND,PASS,,3-2-10_D2000_ND57_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2000_ND57_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-2-10_D2000_ND57_r03
+ED_cap (diagnostic),one plan per patient,PASS,,3-2-10_D2000_ND57_r03
+ED_cap (diagnostic),every plan admissible,PASS,,3-2-10_D2000_ND57_r03
+ED_cap (diagnostic),capacity respected,PASS,,3-2-10_D2000_ND57_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,3-2-10_D2000_ND57_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2000_ND57_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,3-2-10_D2000_ND57_r03
+Baseline-MinRisk,one plan per patient,PASS,,3-2-10_D2000_ND57_r03
+Baseline-MinRisk,every plan admissible,PASS,,3-2-10_D2000_ND57_r03
+Baseline-MinRisk,capacity respected,PASS,,3-2-10_D2000_ND57_r03
+Baseline-MinRisk,TRT <= ND,PASS,,3-2-10_D2000_ND57_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2000_ND57_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-2-10_D2500_ND52_r01
+ED_cap (diagnostic),one plan per patient,PASS,,3-2-10_D2500_ND52_r01
+ED_cap (diagnostic),every plan admissible,PASS,,3-2-10_D2500_ND52_r01
+ED_cap (diagnostic),capacity respected,PASS,,3-2-10_D2500_ND52_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,3-2-10_D2500_ND52_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2500_ND52_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,3-2-10_D2500_ND52_r01
+Baseline-MinRisk,one plan per patient,PASS,,3-2-10_D2500_ND52_r01
+Baseline-MinRisk,every plan admissible,PASS,,3-2-10_D2500_ND52_r01
+Baseline-MinRisk,capacity respected,PASS,,3-2-10_D2500_ND52_r01
+Baseline-MinRisk,TRT <= ND,PASS,,3-2-10_D2500_ND52_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2500_ND52_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-2-10_D2500_ND52_r02
+ED_cap (diagnostic),one plan per patient,PASS,,3-2-10_D2500_ND52_r02
+ED_cap (diagnostic),every plan admissible,PASS,,3-2-10_D2500_ND52_r02
+ED_cap (diagnostic),capacity respected,PASS,,3-2-10_D2500_ND52_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,3-2-10_D2500_ND52_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2500_ND52_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,3-2-10_D2500_ND52_r02
+Baseline-MinRisk,one plan per patient,PASS,,3-2-10_D2500_ND52_r02
+Baseline-MinRisk,every plan admissible,PASS,,3-2-10_D2500_ND52_r02
+Baseline-MinRisk,capacity respected,PASS,,3-2-10_D2500_ND52_r02
+Baseline-MinRisk,TRT <= ND,PASS,,3-2-10_D2500_ND52_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2500_ND52_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-2-10_D2500_ND52_r03
+ED_cap (diagnostic),one plan per patient,PASS,,3-2-10_D2500_ND52_r03
+ED_cap (diagnostic),every plan admissible,PASS,,3-2-10_D2500_ND52_r03
+ED_cap (diagnostic),capacity respected,PASS,,3-2-10_D2500_ND52_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,3-2-10_D2500_ND52_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2500_ND52_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,3-2-10_D2500_ND52_r03
+Baseline-MinRisk,one plan per patient,PASS,,3-2-10_D2500_ND52_r03
+Baseline-MinRisk,every plan admissible,PASS,,3-2-10_D2500_ND52_r03
+Baseline-MinRisk,capacity respected,PASS,,3-2-10_D2500_ND52_r03
+Baseline-MinRisk,TRT <= ND,PASS,,3-2-10_D2500_ND52_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2500_ND52_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-2-10_D2500_ND57_r01
+ED_cap (diagnostic),one plan per patient,PASS,,3-2-10_D2500_ND57_r01
+ED_cap (diagnostic),every plan admissible,PASS,,3-2-10_D2500_ND57_r01
+ED_cap (diagnostic),capacity respected,PASS,,3-2-10_D2500_ND57_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,3-2-10_D2500_ND57_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2500_ND57_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,3-2-10_D2500_ND57_r01
+Baseline-MinRisk,one plan per patient,PASS,,3-2-10_D2500_ND57_r01
+Baseline-MinRisk,every plan admissible,PASS,,3-2-10_D2500_ND57_r01
+Baseline-MinRisk,capacity respected,PASS,,3-2-10_D2500_ND57_r01
+Baseline-MinRisk,TRT <= ND,PASS,,3-2-10_D2500_ND57_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2500_ND57_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-2-10_D2500_ND57_r02
+ED_cap (diagnostic),one plan per patient,PASS,,3-2-10_D2500_ND57_r02
+ED_cap (diagnostic),every plan admissible,PASS,,3-2-10_D2500_ND57_r02
+ED_cap (diagnostic),capacity respected,PASS,,3-2-10_D2500_ND57_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,3-2-10_D2500_ND57_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2500_ND57_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,3-2-10_D2500_ND57_r02
+Baseline-MinRisk,one plan per patient,PASS,,3-2-10_D2500_ND57_r02
+Baseline-MinRisk,every plan admissible,PASS,,3-2-10_D2500_ND57_r02
+Baseline-MinRisk,capacity respected,PASS,,3-2-10_D2500_ND57_r02
+Baseline-MinRisk,TRT <= ND,PASS,,3-2-10_D2500_ND57_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2500_ND57_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-2-10_D2500_ND57_r03
+ED_cap (diagnostic),one plan per patient,PASS,,3-2-10_D2500_ND57_r03
+ED_cap (diagnostic),every plan admissible,PASS,,3-2-10_D2500_ND57_r03
+ED_cap (diagnostic),capacity respected,PASS,,3-2-10_D2500_ND57_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,3-2-10_D2500_ND57_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2500_ND57_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,3-2-10_D2500_ND57_r03
+Baseline-MinRisk,one plan per patient,PASS,,3-2-10_D2500_ND57_r03
+Baseline-MinRisk,every plan admissible,PASS,,3-2-10_D2500_ND57_r03
+Baseline-MinRisk,capacity respected,PASS,,3-2-10_D2500_ND57_r03
+Baseline-MinRisk,TRT <= ND,PASS,,3-2-10_D2500_ND57_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-2-10_D2500_ND57_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-2-10_D3000_ND52_r01
+ED_cap (diagnostic),one plan per patient,PASS,,3-2-10_D3000_ND52_r01
+ED_cap (diagnostic),every plan admissible,PASS,,3-2-10_D3000_ND52_r01
+ED_cap (diagnostic),capacity respected,PASS,,3-2-10_D3000_ND52_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,3-2-10_D3000_ND52_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-2-10_D3000_ND52_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,3-2-10_D3000_ND52_r01
+Baseline-MinRisk,one plan per patient,PASS,,3-2-10_D3000_ND52_r01
+Baseline-MinRisk,every plan admissible,PASS,,3-2-10_D3000_ND52_r01
+Baseline-MinRisk,capacity respected,PASS,,3-2-10_D3000_ND52_r01
+Baseline-MinRisk,TRT <= ND,PASS,,3-2-10_D3000_ND52_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-2-10_D3000_ND52_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-2-10_D3000_ND52_r02
+ED_cap (diagnostic),one plan per patient,PASS,,3-2-10_D3000_ND52_r02
+ED_cap (diagnostic),every plan admissible,PASS,,3-2-10_D3000_ND52_r02
+ED_cap (diagnostic),capacity respected,PASS,,3-2-10_D3000_ND52_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,3-2-10_D3000_ND52_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-2-10_D3000_ND52_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,3-2-10_D3000_ND52_r02
+Baseline-MinRisk,one plan per patient,PASS,,3-2-10_D3000_ND52_r02
+Baseline-MinRisk,every plan admissible,PASS,,3-2-10_D3000_ND52_r02
+Baseline-MinRisk,capacity respected,PASS,,3-2-10_D3000_ND52_r02
+Baseline-MinRisk,TRT <= ND,PASS,,3-2-10_D3000_ND52_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-2-10_D3000_ND52_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-2-10_D3000_ND52_r03
+ED_cap (diagnostic),one plan per patient,PASS,,3-2-10_D3000_ND52_r03
+ED_cap (diagnostic),every plan admissible,PASS,,3-2-10_D3000_ND52_r03
+ED_cap (diagnostic),capacity respected,PASS,,3-2-10_D3000_ND52_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,3-2-10_D3000_ND52_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-2-10_D3000_ND52_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,3-2-10_D3000_ND52_r03
+Baseline-MinRisk,one plan per patient,PASS,,3-2-10_D3000_ND52_r03
+Baseline-MinRisk,every plan admissible,PASS,,3-2-10_D3000_ND52_r03
+Baseline-MinRisk,capacity respected,PASS,,3-2-10_D3000_ND52_r03
+Baseline-MinRisk,TRT <= ND,PASS,,3-2-10_D3000_ND52_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-2-10_D3000_ND52_r03
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-2-10_D3000_ND57_r01
+ED_cap (diagnostic),one plan per patient,PASS,,3-2-10_D3000_ND57_r01
+ED_cap (diagnostic),every plan admissible,PASS,,3-2-10_D3000_ND57_r01
+ED_cap (diagnostic),capacity respected,PASS,,3-2-10_D3000_ND57_r01
+ED_cap (diagnostic),TRT <= ND,PASS,,3-2-10_D3000_ND57_r01
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-2-10_D3000_ND57_r01
+Baseline-MinRisk,solve optimal or logged,PASS,,3-2-10_D3000_ND57_r01
+Baseline-MinRisk,one plan per patient,PASS,,3-2-10_D3000_ND57_r01
+Baseline-MinRisk,every plan admissible,PASS,,3-2-10_D3000_ND57_r01
+Baseline-MinRisk,capacity respected,PASS,,3-2-10_D3000_ND57_r01
+Baseline-MinRisk,TRT <= ND,PASS,,3-2-10_D3000_ND57_r01
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-2-10_D3000_ND57_r01
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-2-10_D3000_ND57_r02
+ED_cap (diagnostic),one plan per patient,PASS,,3-2-10_D3000_ND57_r02
+ED_cap (diagnostic),every plan admissible,PASS,,3-2-10_D3000_ND57_r02
+ED_cap (diagnostic),capacity respected,PASS,,3-2-10_D3000_ND57_r02
+ED_cap (diagnostic),TRT <= ND,PASS,,3-2-10_D3000_ND57_r02
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-2-10_D3000_ND57_r02
+Baseline-MinRisk,solve optimal or logged,PASS,,3-2-10_D3000_ND57_r02
+Baseline-MinRisk,one plan per patient,PASS,,3-2-10_D3000_ND57_r02
+Baseline-MinRisk,every plan admissible,PASS,,3-2-10_D3000_ND57_r02
+Baseline-MinRisk,capacity respected,PASS,,3-2-10_D3000_ND57_r02
+Baseline-MinRisk,TRT <= ND,PASS,,3-2-10_D3000_ND57_r02
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-2-10_D3000_ND57_r02
+ED_cap (diagnostic),solve optimal or logged,PASS,,3-2-10_D3000_ND57_r03
+ED_cap (diagnostic),one plan per patient,PASS,,3-2-10_D3000_ND57_r03
+ED_cap (diagnostic),every plan admissible,PASS,,3-2-10_D3000_ND57_r03
+ED_cap (diagnostic),capacity respected,PASS,,3-2-10_D3000_ND57_r03
+ED_cap (diagnostic),TRT <= ND,PASS,,3-2-10_D3000_ND57_r03
+ED_cap (diagnostic),E_D recomputed = solver value (1e-6),PASS,,3-2-10_D3000_ND57_r03
+Baseline-MinRisk,solve optimal or logged,PASS,,3-2-10_D3000_ND57_r03
+Baseline-MinRisk,one plan per patient,PASS,,3-2-10_D3000_ND57_r03
+Baseline-MinRisk,every plan admissible,PASS,,3-2-10_D3000_ND57_r03
+Baseline-MinRisk,capacity respected,PASS,,3-2-10_D3000_ND57_r03
+Baseline-MinRisk,TRT <= ND,PASS,,3-2-10_D3000_ND57_r03
+Baseline-MinRisk,E_D recomputed = solver value (1e-6),PASS,,3-2-10_D3000_ND57_r03

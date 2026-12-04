@@ -161,13 +161,14 @@ def patients(out_dir, N, r):
     return pd.read_csv(instance_path(out_dir, N, r))
 
 
-def make_data(out_dir, ND, N, layout, share, r):
-    """Model data for one instance (one combination of factors A-D and one replication)."""
+def make_data(out_dir, ND, N, layout, share, r, lines=None):
+    """Model data for one instance (one combination of factors A-D and one replication).
+    lines: (Philadelphia, Houston, Los Angeles) lines; default LAYOUTS[layout]."""
     base = load_base()
     pat = patients(str(out_dir), N, r)
     gcol = f"urgent at {int(round(share * 100))}%"
     d = dict(base)
-    d.update(ND=ND, NT=int(pat["collection day"].max()) + ND + 2, FCAP=dict(zip(base["M"], LAYOUTS[layout])),
+    d.update(ND=ND, NT=int(pat["collection day"].max()) + ND + 2, FCAP=dict(zip(base["M"], lines or LAYOUTS[layout])),
              P=list(pat.p), A=dict(zip(pat.p, pat["collection day"].astype(int))), SITE=dict(zip(pat.p, pat.site)),
              HOSP=dict(zip(pat.p, pat.hospital)), G=dict(zip(pat.p, pat[gcol])))
     return d

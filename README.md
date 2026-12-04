@@ -203,6 +203,44 @@ Mean gap `ED_minrisk − ED_cap` (patients; × = all 3 replications infeasible):
 - **Load of the busiest facility:** 2.8 (1,000 per year) to 8.6 (3,000 per year), the same in C2 and C3. By distance,
   Philadelphia, which has 4 lines in both layouts, is the nearest facility for every East patient.
 
+### Capacity step
+
+The same patients (30% urgent, 10-day arrivals), with ND 52 and 57, demand 2,000, 2,500 and 3,000 per year and
+3 replications. Six layouts (lines at Philadelphia, Houston, Los Angeles): C3 (4, 4, 10), (4, 2, 10), (4, 4, 6),
+(4, 2, 6), (3, 4, 10) and (3, 2, 10). 108 instances; again only `ED_cap` and Baseline-MinRisk.
+
+```bash
+python run_scan.py --step capacity --workers 4
+```
+
+Outputs in `results_scan/capacity/`: `scan.csv`, `summary.csv`, `checks.csv`. The patient lists are shared with the
+first scan (`results_scan/instances/`), and C3 reproduces the first scan's values exactly.
+
+**Results** (HiGHS, 4 workers): 3 min 14 s wall time (536 s of instance time). All 108 instances solved to
+optimality, none infeasible; all 1,296 checks PASS.
+
+Mean gap `ED_minrisk − ED_cap`, patients (% of `ED_minrisk`):
+
+| Layout | ND | 2,000 | 2,500 | 3,000 |
+|---|---|---|---|---|
+| C3 (4, 4, 10) | 52 | 0.83 (8.5%) | 1.22 (9.3%) | 1.13 (6.8%) |
+| | 57 | 0.83 (8.5%) | 1.22 (9.3%) | 1.42 (8.3%) |
+| (4, 2, 10) | 52 | 0.94 (9.1%) | 1.22 (8.9%) | 1.15 (6.5%) |
+| | 57 | 0.94 (9.1%) | 1.54 (10.9%) | 1.91 (10.3%) |
+| (4, 4, 6) | 52 | 0.45 (4.4%) | 0.69 (5.0%) | 0.47 (2.6%) |
+| | 57 | 0.45 (4.4%) | 0.69 (5.0%) | 0.98 (5.2%) |
+| (4, 2, 6) | 52 | 0.61 (5.5%) | 0.53 (3.6%) | 0.38 (1.9%) |
+| | 57 | 0.61 (5.5%) | 0.80 (5.3%) | 0.71 (3.5%) |
+| (3, 4, 10) | 52 | 0.89 (8.8%) | 1.14 (8.6%) | 1.09 (6.4%) |
+| | 57 | 0.89 (8.8%) | 1.26 (9.3%) | 1.63 (9.2%) |
+| (3, 2, 10) | 52 | 1.18 (11.0%) | 1.10 (7.8%) | 0.98 (5.4%) |
+| | 57 | 1.21 (11.1%) | 1.47 (10.3%) | 1.43 (7.7%) |
+
+- **Feasibility:** every layout is feasible up to 3,000 per year at both ND values.
+- **Largest mean gap:** (4, 2, 10), 3,000 per year, ND 57: 1.91 patients (10.3%).
+- **Largest single instance:** (4, 2, 10), 2,500 per year, ND 57, replication 1: 2.11 patients (14.7%).
+- **Largest mean gap as a %:** (3, 2, 10), 2,000 per year, ND 57: 11.1%.
+
 ## Figures
 
 After the runs:
