@@ -180,7 +180,28 @@ Outputs in `results_scan/`:
 - `summary.csv`: mean gap per layout × demand × ND, and the number of infeasible replications.
 - `checks.csv`.
 
-**Results:** the scan is running; its results will be added here.
+**Results** (HiGHS, 4 workers, cloud machine): 4 min 5 s wall time (602 s of instance time). 177 of 180 instances
+solved to optimality; 3 infeasible. All 2,124 checks PASS; the 3 LOGGED are the infeasible `ED_cap` solves.
+Figure: `figures/figS_scan_gap_heatmap.png`.
+
+Mean gap `ED_minrisk − ED_cap` (patients; × = all 3 replications infeasible):
+
+| ND | C2 1,000 | 1,500 | 2,000 | 2,500 | 3,000 | C3 1,000 | 1,500 | 2,000 | 2,500 | 3,000 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 63 | 0.28 | 0.59 | 0.50 | 0.62 | 0.86 | 0.28 | 0.58 | 0.83 | 1.22 | 1.38 |
+| 57 | 0.28 | 0.59 | 0.50 | 0.62 | 0.86 | 0.28 | 0.58 | 0.83 | 1.22 | 1.42 |
+| 52 | 0.28 | 0.59 | 0.50 | 0.62 | 0.86 | 0.28 | 0.58 | 0.83 | 1.22 | 1.13 |
+| 46 | 0.28 | 0.59 | 0.50 | 0.62 | 0.83 | 0.28 | 0.58 | 0.83 | 0.82 | 0.95 |
+| 41 | 0.28 | 0.59 | 0.50 | 0.61 | 0.56 | 0.28 | 0.58 | 0.63 | 0.58 | 0.51 |
+| 36 | 0.28 | 0.57 | 0.44 | 0.49 | 0.60 | 0.28 | 0.52 | 0.56 | 0.46 | × |
+
+- **Feasibility:** every demand level is feasible for every ND in C2. In C3, 3,000 per year is infeasible at ND 36
+  (all 3 replications); the largest feasible demand at ND 36 is 2,500.
+- **Largest gap:** C3, 3,000 per year, ND 57 (mean 1.42 patients, 8.3% of `ED_minrisk`). The largest single
+  instance is C3, 3,000 per year, ND 57, replication 1 (1.63 patients).
+- **Gap as % of `ED_minrisk`:** 2.6–11.2% (median 7.1%).
+- **Load of the busiest facility:** 2.8 (1,000 per year) to 8.6 (3,000 per year), the same in C2 and C3. By distance,
+  Philadelphia, which has 4 lines in both layouts, is the nearest facility for every East patient.
 
 ## Figures
 

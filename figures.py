@@ -358,9 +358,14 @@ def figS(summ, out):
     cb = fig.colorbar(sm, ax=axes[0].tolist(), pad=0.02, fraction=0.04)
     cb.set_label("mean gap, ED_minrisk − ED_cap (patients)")
     cb.outline.set_visible(False)
-    handles = [Line2D([], [], marker="x", ls="none", color="#6b6a66", ms=8, mew=1.6, label="all replications infeasible"),
-               Line2D([], [], marker="x", ls="none", color="#3b3a37", ms=5, mew=1.2, label="some replications infeasible")]
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.45, 0.0), ncol=2, frameon=False)
+    n_inf, n_rep = summ["infeasible replications"], summ["replications"]
+    handles = []
+    if (n_inf >= n_rep).any():
+        handles.append(Line2D([], [], marker="x", ls="none", color="#6b6a66", ms=8, mew=1.6, label="all replications infeasible"))
+    if ((n_inf > 0) & (n_inf < n_rep)).any():
+        handles.append(Line2D([], [], marker="x", ls="none", color="#3b3a37", ms=5, mew=1.2, label="some replications infeasible"))
+    if handles:
+        fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.45, 0.0), ncol=2, frameon=False)
     fig.suptitle("Gap between the ends of the ε range", x=0.01, ha="left", fontsize=11)
     save(fig, out, "figS_scan_gap_heatmap")
 
