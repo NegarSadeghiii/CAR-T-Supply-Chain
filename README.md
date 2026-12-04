@@ -24,6 +24,7 @@ a level, so that levels can be averaged across instances; in the figures the ste
 | `run_doe.py` | Part 1: full factorial (ND × demand × layout × urgent share, 10 replications) |
 | `run_part2.py` | Part 2: Latin hypercube sample over published ranges |
 | `run_part3.py` | Part 3: scenarios around the base case |
+| `run_scan90.py` | Scan with 90-day arrivals: `ED_cap` and Baseline-MinRisk for C3 and (4, 2, 10), demand 1,000–3,000 |
 | `figures.py` | All figures (PNG 300 dpi and PDF, in `figures/`) |
 | `results_doe/` | Part 1 outputs (the 20 patient lists are in `results_doe/instances/`) |
 | `results_part2_pilot/` | Part 2 pilot (`run_part2.py --pilot 20`) |
@@ -151,6 +152,31 @@ Outputs in `results_part3/`:
 Steady arrivals (about 220–260 patients) and the surge pair (about 80–145 patients) are the largest instances. A
 surge replication whose `ED_cap` is infeasible (no schedule meets ND = 41) is set aside and left out of the means and
 of Figure 6; `instances.csv` lists the set-aside replications.
+
+## Scan with 90-day arrivals
+
+`ED_cap` and Baseline-MinRisk only (no ε levels):
+- **Arrivals:** Poisson on days 1–90 at demand / 365 per day, none after day 90. The horizon is the last collection
+  day + ND + 2, so every patient can be delivered within it.
+- **Fixed:** 30% urgent, ND 52, the workbook's transition probabilities.
+- **Layouts:** C3 (4, 4, 10) and (4, 2, 10).
+- **Demand:** 1,000, 1,500, 2,000, 2,500 and 3,000 per year.
+- **Replications:** 3, with fixed seeds (900,000 + demand + replication; the same patients for both layouts).
+  30 instances.
+- **Per instance:** `ED_cap` first; if it is infeasible the instance is marked infeasible and the rest is skipped.
+  Otherwise Baseline-MinRisk (min cost, then the lowest E_D among equal-cost plans).
+
+```bash
+python run_scan90.py --workers 3
+```
+
+Outputs in `results_scan90/`:
+- `scan90.csv`: per instance.
+- `summary.csv`: per layout × demand — patients, `ED_minrisk`, `ED_cap`, the gap in patients and %, infeasible
+  replications, solve times.
+- `checks.csv`.
+
+**Results:** the run is in progress; the results will be added here.
 
 ## Figures
 
