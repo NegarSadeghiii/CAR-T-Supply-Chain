@@ -1,0 +1,2 @@
+check,result,gap test,scan
+"current probabilities reproduce the capacity scan, (4, 2, 10), 3,000 per year, ND 57",PASS,1.9077287377535619,1.9077287377535617

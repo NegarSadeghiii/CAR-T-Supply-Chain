@@ -241,6 +241,49 @@ Mean gap `ED_minrisk − ED_cap`, patients (% of `ED_minrisk`):
 - **Largest single instance:** (4, 2, 10), 2,500 per year, ND 57, replication 1: 2.11 patients (14.7%).
 - **Largest mean gap as a %:** (3, 2, 10), 2,000 per year, ND 57: 11.1%.
 
+## Gap test (transition probabilities)
+
+What happens to the gap `ED_minrisk − ED_cap` when the risk difference between urgent and regular patients is
+widened? Only the daily transition probabilities change.
+
+- **Fixed:** layout (4, 2, 10), 3,000 per year (82 patients over 10 days), ND 57, 30% urgent, the scan's patients
+  (3 replications), regular → urgent 1% per day.
+- **Grid:** regular → ineligible 0.3% (current), 0.2%, 0.1% per day × urgent → ineligible 2% (current), 3%, 4%, 5% per
+  day. 12 combinations × 3 replications = 36 instances.
+- **Per instance:** `ED_cap` and Baseline-MinRisk only.
+
+```bash
+python run_gap_test.py --workers 4
+```
+
+Outputs in `results_gap_test/`:
+- `gap_test.csv`: per instance.
+- `summary.csv`: per combination — mean gap in patients and %, `ED_minrisk` and `ED_cap` as % of patients, and the
+  probability that a regular or an urgent patient is ineligible after 41 days, straight from the Markov chain.
+- `checks.csv` and `reference_check.csv`.
+- `gap_test_heatmap_patients.png` and `gap_test_heatmap_percent.png` (and `.pdf`).
+
+**Results** (HiGHS, 4 workers): 1 min 25 s wall time. All 36 instances solved to optimality; 432 checks PASS. The
+current probabilities (0.3%, 2%) reproduce the capacity scan exactly: 1.907729 patients in both.
+
+| Regular → ineligible | Urgent → ineligible | Mean gap (patients) | Gap (% of `ED_minrisk`) | `ED_minrisk` (% of patients) | `ED_cap` (% of patients) | P(ineligible after 41 days), regular | urgent |
+|---|---|---|---|---|---|---|---|
+| 0.3% | 2% | 1.91 | 10.3% | 22.5% | 20.2% | 0.204 | 0.563 |
+| 0.3% | 3% | 2.17 | 9.3% | 28.3% | 25.6% | 0.240 | 0.713 |
+| 0.3% | 4% | 2.21 | 8.2% | 32.8% | 30.1% | 0.268 | 0.812 |
+| 0.3% | 5% | 2.04 | 6.8% | 36.3% | 33.8% | 0.290 | 0.878 |
+| 0.2% | 2% | 1.89 | 11.1% | 20.7% | 18.4% | 0.174 | 0.563 |
+| 0.2% | 3% | 2.15 | 9.9% | 26.5% | 23.9% | 0.211 | 0.713 |
+| 0.2% | 4% | 2.20 | 8.6% | 31.1% | 28.5% | 0.240 | 0.812 |
+| 0.2% | 5% | 2.06 | 7.2% | 34.7% | 32.2% | 0.262 | 0.878 |
+| 0.1% | 2% | 1.86 | 12.0% | 18.9% | 16.6% | 0.144 | 0.563 |
+| 0.1% | 3% | 2.13 | 10.5% | 24.8% | 22.2% | 0.181 | 0.713 |
+| 0.1% | 4% | 2.19 | 9.1% | 29.4% | 26.7% | 0.210 | 0.812 |
+| 0.1% | 5% | 2.07 | 7.7% | 33.0% | 30.5% | 0.233 | 0.878 |
+
+The regular patient's probability depends on both rates, because a regular patient can first become urgent (1% per
+day).
+
 ## Figures
 
 After the runs:

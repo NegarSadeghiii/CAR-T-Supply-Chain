@@ -95,11 +95,25 @@ def load_base(path=str(BASE_WORKBOOK)):
             dev = max(dev, abs(pi[g, int(r[0]), s] - v))
     assert dev <= 1e-6, f"pi does not match the Pi sheet ({dev})"
     b["PI"] = pi
+    b["q"] = dict(q)                      # daily transition probabilities (Clinical sheet)
     b["NEAREST"] = {c: min(b["M"], key=lambda m: b["DIST1"][c, m]) for c in b["C"]}
     b["CITY_SHORT"] = {c: b["CITY"][c].split(",")[0] for c in b["C"]}
     b["CITY_SHORT_M"] = {m: b["M_CITY"][m].split(",")[0] for m in b["M"]}
     assert set(DEMAND_WEIGHT) == set(b["CITY_SHORT"].values())
     return b
+
+
+def markov_pi(q, tau_max):
+    """pi[g, tau, s] = (P^tau)[g, s] for P built from the daily probabilities q (keys q_RU, q_RD, q_UD), states
+    ordered (R, U, D); D is absorbing. The same construction as load_base (eq. 21)."""
+    Pm = np.array([[1 - q["q_RU"] - q["q_RD"], q["q_RU"], q["q_RD"]], [0.0, 1 - q["q_UD"], q["q_UD"]], [0.0, 0.0, 1.0]])
+    pi, Pk = {}, np.eye(3)
+    for tau in range(tau_max + 1):
+        for gi, g in enumerate("RU"):
+            for si, s in enumerate("RUD"):
+                pi[g, tau, s] = float(Pk[gi, si])
+        Pk = Pk @ Pm
+    return pi
 
 
 def region_counts(N):
