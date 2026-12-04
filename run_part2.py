@@ -90,11 +90,11 @@ def peak_memory_gb():
     return v / 1024 ** 3 if sys.platform == "darwin" else v / 1024 ** 2
 
 
-def solve_and_cache(info, d, plans, cache, solver, time_limit, threads, n_eps=M.N_EPS, extra_rows=None):
+def solve_and_cache(info, d, plans, cache, solver, time_limit, threads, extra_rows=None):
     t0 = time.time()
     log = lambda msg: print(f"  [{info['instance']}] {msg.strip()}", flush=True)
     log(f"N {info['N']}, {info['n_plans']:,} plans, NT {d['NT']}: solving")
-    res = M.solve_models(d, plans, solver, time_limit, threads, n_eps=n_eps, log=log)
+    res = M.solve_models(d, plans, solver, time_limit, threads, log=log)
     info.update(set_aside=res["set_aside"], set_aside_reason=res["reason"], seconds=time.time() - t0,
                 peak_memory_GB=peak_memory_gb())
     for r in res["rows"]:

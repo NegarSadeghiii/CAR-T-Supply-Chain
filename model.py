@@ -198,9 +198,9 @@ def plan_metrics(tab):
 pa_label = lambda eps: f"PatientAware (eps={eps:.3f})"
 
 
-def solve_models(d, plans, solver, time_limit, threads, n_eps=N_EPS, log=None):
+def solve_models(d, plans, solver, time_limit, threads, log=None):
     """ED_cap (diagnostic) first; if it has no solution the instance is set aside. Otherwise Baseline-MinRisk
-    (two solves) and PatientAware at n_eps values of eps from ED_minrisk down to ED_cap (n_eps=0: no eps levels).
+    (two solves) and PatientAware at N_EPS values of eps from ED_minrisk down to ED_cap.
     Returns dict(rows, checks, plans, set_aside, reason). Row and check fields match Part 1 (run_doe.py)."""
     log = log or (lambda *a: None)
     rows, checks, plan_frames = [], [], []
@@ -256,9 +256,9 @@ def solve_models(d, plans, solver, time_limit, threads, n_eps=N_EPS, log=None):
     ED["minrisk"] = r_min.get("E_D", np.nan)
 
     pa_rows = []
-    if np.isfinite(ED["minrisk"]) and n_eps:
-        for step in range(1, n_eps + 1):
-            eps = ED["minrisk"] - (step - 1) / max(n_eps - 1, 1) * (ED["minrisk"] - ED["cap"])
+    if np.isfinite(ED["minrisk"]):
+        for step in range(1, N_EPS + 1):
+            eps = ED["minrisk"] - (step - 1) / (N_EPS - 1) * (ED["minrisk"] - ED["cap"])
             pa_rows.append(record(pa_label(eps), solve(opt, mdl, "cost", eps=eps), mdl, eps=eps, eps_step=step))
     for row in pa_rows:
         if "cost" in row and "cost" in r_min:

@@ -95,25 +95,11 @@ def load_base(path=str(BASE_WORKBOOK)):
             dev = max(dev, abs(pi[g, int(r[0]), s] - v))
     assert dev <= 1e-6, f"pi does not match the Pi sheet ({dev})"
     b["PI"] = pi
-    b["q"] = dict(q)                      # daily transition probabilities (Clinical sheet)
     b["NEAREST"] = {c: min(b["M"], key=lambda m: b["DIST1"][c, m]) for c in b["C"]}
     b["CITY_SHORT"] = {c: b["CITY"][c].split(",")[0] for c in b["C"]}
     b["CITY_SHORT_M"] = {m: b["M_CITY"][m].split(",")[0] for m in b["M"]}
     assert set(DEMAND_WEIGHT) == set(b["CITY_SHORT"].values())
     return b
-
-
-def markov_pi(q, tau_max):
-    """pi[g, tau, s] = (P^tau)[g, s] for P built from the daily probabilities q (keys q_RU, q_RD, q_UD), states
-    ordered (R, U, D); D is absorbing. The same construction as load_base (eq. 21)."""
-    Pm = np.array([[1 - q["q_RU"] - q["q_RD"], q["q_RU"], q["q_RD"]], [0.0, 1 - q["q_UD"], q["q_UD"]], [0.0, 0.0, 1.0]])
-    pi, Pk = {}, np.eye(3)
-    for tau in range(tau_max + 1):
-        for gi, g in enumerate("RU"):
-            for si, s in enumerate("RUD"):
-                pi[g, tau, s] = float(Pk[gi, si])
-        Pk = Pk @ Pm
-    return pi
 
 
 def region_counts(N):
@@ -147,27 +133,22 @@ def instance_path(out_dir, N, r):
     return Path(out_dir) / "instances" / f"patients_N{N}_r{r:02d}.csv"
 
 
-def write_instance(out_dir, N, r):
-    """Generate the (N, r) patient list once and save it; an existing file is kept (and reused)."""
-    path = instance_path(out_dir, N, r)
-    if path.exists():
-        return
-    path.parent.mkdir(parents=True, exist_ok=True)
-    df = generate(N, r)
-    cnt = df.region.value_counts()
-    assert (cnt.get("East", 0), cnt.get("Central", 0), cnt.get("West", 0)) == tuple(region_counts(N).values())
-    for s in SHARES:
-        assert (df[f"urgent at {int(round(s * 100))}%"] == "U").sum() == round(s * N)
-    u = {s: set(df[df[f"urgent at {int(round(s * 100))}%"] == "U"].p) for s in SHARES}
-    assert u[0.10] <= u[0.20] <= u[0.30]
-    df.to_csv(path, index=False)
-
-
-def write_instances(out_dir, n_levels=N_LEVELS, reps=REPS):
+def write_instances(out_dir):
     """Generate every (N, r) patient list once and save it; existing files are kept (and reused by the runs)."""
-    for N in n_levels:
-        for r in reps:
-            write_instance(out_dir, N, r)
+    for N in N_LEVELS:
+        for r in REPS:
+            path = instance_path(out_dir, N, r)
+            if path.exists():
+                continue
+            path.parent.mkdir(parents=True, exist_ok=True)
+            df = generate(N, r)
+            cnt = df.region.value_counts()
+            assert (cnt.get("East", 0), cnt.get("Central", 0), cnt.get("West", 0)) == tuple(region_counts(N).values())
+            for s in SHARES:
+                assert (df[f"urgent at {int(round(s * 100))}%"] == "U").sum() == round(s * N)
+            u = {s: set(df[df[f"urgent at {int(round(s * 100))}%"] == "U"].p) for s in SHARES}
+            assert u[0.10] <= u[0.20] <= u[0.30]
+            df.to_csv(path, index=False)
 
 
 @functools.lru_cache(maxsize=None)
@@ -175,14 +156,13 @@ def patients(out_dir, N, r):
     return pd.read_csv(instance_path(out_dir, N, r))
 
 
-def make_data(out_dir, ND, N, layout, share, r, lines=None):
-    """Model data for one instance (one combination of factors A-D and one replication).
-    lines: (Philadelphia, Houston, Los Angeles) lines; default LAYOUTS[layout]."""
+def make_data(out_dir, ND, N, layout, share, r):
+    """Model data for one instance (one combination of factors A-D and one replication)."""
     base = load_base()
     pat = patients(str(out_dir), N, r)
     gcol = f"urgent at {int(round(share * 100))}%"
     d = dict(base)
-    d.update(ND=ND, NT=int(pat["collection day"].max()) + ND + 2, FCAP=dict(zip(base["M"], lines or LAYOUTS[layout])),
+    d.update(ND=ND, NT=int(pat["collection day"].max()) + ND + 2, FCAP=dict(zip(base["M"], LAYOUTS[layout])),
              P=list(pat.p), A=dict(zip(pat.p, pat["collection day"].astype(int))), SITE=dict(zip(pat.p, pat.site)),
              HOSP=dict(zip(pat.p, pat.hospital)), G=dict(zip(pat.p, pat[gcol])))
     return d

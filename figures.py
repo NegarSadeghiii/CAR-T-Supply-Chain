@@ -8,7 +8,6 @@
   Figure 6  Scenarios                                        Part 3  results_part3/all_runs.csv
   Figure A1 Main result vs number of instances               Part 2
   Figure A2 Solve time vs number of patients                 Part 2
-  Figure S  Gap between the ends of the eps range (scan)     Scan    results_scan/summary.csv
 A figure whose results do not exist yet is skipped with a message.
 
 Usage:  python figures.py                         (all figures whose results exist)
@@ -316,60 +315,6 @@ def fig6(p3, out):
     save(fig, out, "fig6_scenarios")
 
 
-# ----------------------------------------------------------------------------------------------------------------
-# Exploration scan
-# ----------------------------------------------------------------------------------------------------------------
-def figS(summ, out):
-    if summ is None or summ.empty:
-        return print("  Figure S: no scan results")
-    layouts = [c for c in LAYOUTS if c in summ.layout.unique()]
-    demands, nds = sorted(summ.demand.unique()), sorted(summ.ND.unique())
-    cmap = LinearSegmentedColormap.from_list("blue", ["#e8f1fd", "#86b6ef", "#2a78d6", "#104281"])
-    vmax = np.nanmax(summ["mean gap"].values) if summ["mean gap"].notna().any() else 1.0
-    fig, axes = plt.subplots(1, len(layouts), figsize=(4.2 * len(layouts) + 1.6, 4.4), sharey=True, squeeze=False)
-    for ax, layout in zip(axes[0], layouts):
-        sub = summ[summ.layout == layout].set_index(["ND", "demand"])
-        Z = np.full((len(nds), len(demands)), np.nan)
-        for i, nd in enumerate(nds):
-            for j, dm in enumerate(demands):
-                if (nd, dm) in sub.index:
-                    Z[i, j] = sub.loc[(nd, dm), "mean gap"]
-        ax.pcolormesh(np.arange(len(demands) + 1) - 0.5, np.arange(len(nds) + 1) - 0.5, np.ma.masked_invalid(Z),
-                      cmap=cmap, vmin=0, vmax=vmax, edgecolors=SURF, linewidth=1.5)
-        for i, nd in enumerate(nds):
-            for j, dm in enumerate(demands):
-                if (nd, dm) not in sub.index:
-                    continue
-                n_inf, n_rep = sub.loc[(nd, dm), "infeasible replications"], sub.loc[(nd, dm), "replications"]
-                if n_inf >= n_rep:
-                    ax.add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, facecolor="#ecebe7", edgecolor=SURF, lw=1.5))
-                    ax.scatter(j, i, marker="x", s=70, color="#6b6a66", linewidths=1.6, zorder=3)
-                elif n_inf > 0:
-                    ax.scatter(j + 0.3, i + 0.3, marker="x", s=22, color="#3b3a37", linewidths=1.2, zorder=3)
-        ax.set_xticks(range(len(demands)), [f"{d:,.0f}" for d in demands])
-        ax.set_yticks(range(len(nds)), [str(n) for n in nds])
-        ax.set_xlabel("demand (patients per year)")
-        ax.set_title(f"{layout} {LAYOUTS[layout]}", loc="left", fontsize=10)
-        ax.grid(False)
-        for sp in ax.spines.values():
-            sp.set_visible(False)
-    axes[0][0].set_ylabel("ND (days)")
-    sm = matplotlib.cm.ScalarMappable(cmap=cmap, norm=matplotlib.colors.Normalize(0, vmax))
-    cb = fig.colorbar(sm, ax=axes[0].tolist(), pad=0.02, fraction=0.04)
-    cb.set_label("mean gap, ED_minrisk − ED_cap (patients)")
-    cb.outline.set_visible(False)
-    n_inf, n_rep = summ["infeasible replications"], summ["replications"]
-    handles = []
-    if (n_inf >= n_rep).any():
-        handles.append(Line2D([], [], marker="x", ls="none", color="#6b6a66", ms=8, mew=1.6, label="all replications infeasible"))
-    if ((n_inf > 0) & (n_inf < n_rep)).any():
-        handles.append(Line2D([], [], marker="x", ls="none", color="#3b3a37", ms=5, mew=1.2, label="some replications infeasible"))
-    if handles:
-        fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.45, 0.0), ncol=2, frameon=False)
-    fig.suptitle("Gap between the ends of the ε range", x=0.01, ha="left", fontsize=11)
-    save(fig, out, "figS_scan_gap_heatmap")
-
-
 def read(path):
     return pd.read_csv(path) if path.exists() else None
 
@@ -379,7 +324,6 @@ def main():
     ap.add_argument("--part1", default=str(ROOT / "results_doe"))
     ap.add_argument("--part2", default=str(ROOT / "results_part2"))
     ap.add_argument("--part3", default=str(ROOT / "results_part3"))
-    ap.add_argument("--scan", default=str(ROOT / "results_scan"))
     ap.add_argument("--out", default=str(ROOT / "figures"))
     ap.add_argument("--only", nargs="+", help="figure ids, e.g. 1 2 5 A1")
     args = ap.parse_args()
@@ -389,10 +333,9 @@ def main():
     p2 = read(Path(args.part2) / "all_runs.csv")
     inst = read(Path(args.part2) / "instances.csv")
     p3 = read(Path(args.part3) / "all_runs.csv")
-    scan = read(Path(args.scan) / "summary.csv")
     for fid, fn, data, src in [("1", fig1, p1, args.part1), ("2", fig2, p1, args.part1), ("3", fig3, p1, args.part1),
                                ("4", fig4, p1, args.part1), ("5", fig5, inst, args.part2), ("6", fig6, p3, args.part3),
-                               ("A1", figA1, inst, args.part2), ("A2", figA2, p2, args.part2), ("S", figS, scan, args.scan)]:
+                               ("A1", figA1, inst, args.part2), ("A2", figA2, p2, args.part2)]:
         if not want(fid):
             continue
         print(f"Figure {fid}:")
