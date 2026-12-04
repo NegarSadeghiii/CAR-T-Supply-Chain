@@ -16,7 +16,7 @@ scenario. Each scenario changes one thing:
                     every other scenario is measured against the base case.
 
 Per instance: ED_cap first (set aside if infeasible), then Baseline-MinRisk and PatientAware at 5 eps values from
-ED_minrisk down to ED_cap. Baseline-FIFO is left out; --with-fifo adds it back.
+ED_minrisk down to ED_cap.
 
 Usage
   python run_part3.py --count-only        # sizes only
@@ -79,7 +79,7 @@ def build(scenario, r):
 
 
 def part3_job(job):
-    scenario, r, out_dir, solver, time_limit, threads, with_fifo = job
+    scenario, r, out_dir, solver, time_limit, threads = job
     pat, d, D = build(scenario, r)
     plans = M.enumerate_plans(d)
     if scenario == "Transport delay" and DELAY_ADDS_COST:      # price the extra days at U per day as well
@@ -91,8 +91,7 @@ def part3_job(job):
     info = {"instance": name, "scenario": scenario, "rep": r, "ND": BASE["ND"], "urgent_share": BASE["urgent_share"],
             "demand": BASE["demand"], "arrival_days": D, "N": len(pat), "n_urgent": int((pat["class"] == "U").sum()),
             "NT": d["NT"], "n_plans": len(plans), **I.facility_loads(pat, BASE["lines"], D)}
-    solve_and_cache(info, d, plans, Path(out_dir) / "_cache" / f"{name}.pkl", solver, time_limit, threads,
-                    with_fifo=with_fifo)
+    solve_and_cache(info, d, plans, Path(out_dir) / "_cache" / f"{name}.pkl", solver, time_limit, threads)
 
 
 job_name = lambda scenario, r: f"{scenario.replace(',', '').replace(' ', '_')}_r{r:02d}"
@@ -102,7 +101,7 @@ COLS = ["instance", "scenario", "rep", "arrival_days", "N", "n_urgent", "load ov
         "status", "objective", "best_bound", "mip_gap", "cost", "E_D", "E_U", "extra cost vs MinRisk (USD)",
         "extra cost vs MinRisk (%)", "E_D reduction vs MinRisk", "E_D reduction vs MinRisk (%)",
         "cost per protected patient (USD)", "mean wait urgent", "max wait urgent", "mean wait regular", "max wait regular",
-        "non-nearest assignments", "max TRT", "solve_s", "C* (stage a)", "stage a gap", "n_plans", "n_fifo_constraints", "NT"]
+        "non-nearest assignments", "max TRT", "solve_s", "C* (stage a)", "stage a gap", "n_plans", "NT"]
 
 
 def main():
@@ -111,7 +110,6 @@ def main():
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--threads", type=int)
     ap.add_argument("--time-limit", type=float, default=TIME_LIMIT)
-    ap.add_argument("--with-fifo", action="store_true", help="also build and solve Baseline-FIFO (off by default)")
     ap.add_argument("--scenarios", nargs="+", choices=SCENARIOS, help="only these scenarios (default: all)")
     ap.add_argument("--reps", type=int, nargs="+", help="only these replications (default 1..10)")
     ap.add_argument("--stop-after-min", type=float, help="stop the run if one instance takes longer")
@@ -132,17 +130,13 @@ def main():
         for s, r in pairs:
             pat, d, D = build(s, r)
             plans = M.enumerate_plans(d)
-            by_pm = {}
-            for k in plans:
-                by_pm.setdefault((k[0], k[1]), []).append(k)
-            rows.append({"scenario": s, "rep": r, "arrival_days": D, "N": len(pat), "n_plans": len(plans),
-                         "FIFO constraints (pruned)": sum(1 for _ in M.fifo_pairs(d, by_pm))})
+            rows.append({"scenario": s, "rep": r, "arrival_days": D, "N": len(pat), "n_plans": len(plans)})
         T = pd.DataFrame(rows)
-        print(T.groupby("scenario")[["N", "n_plans", "FIFO constraints (pruned)"]].agg(["min", "max"]).to_string())
+        print(T.groupby("scenario")[["N", "n_plans"]].agg(["min", "max"]).to_string())
         return
     if not args.tables_only:
         threads = args.threads if args.threads is not None else (0 if args.workers == 1 else 1)
-        jobs = [(s, r, str(out_dir), args.solver, args.time_limit, threads, args.with_fifo) for s, r in pairs]
+        jobs = [(s, r, str(out_dir), args.solver, args.time_limit, threads) for s, r in pairs]
         print(f"Part 3: {len(jobs)} instances, solver {args.solver}, {args.workers} worker(s), time limit "
               f"{args.time_limit:.0f}s -> {out_dir}", flush=True)
         _, stopped = run_jobs(part3_job, jobs, names, cache_of, args.workers,
@@ -170,8 +164,6 @@ def main():
                       "E_D reduction vs MinRisk (%), strictest eps": strict["E_D reduction vs MinRisk (%)"],
                       "extra cost vs MinRisk (%), 50% level": mid["extra cost vs MinRisk (%)"],
                       "extra cost vs MinRisk (%), strictest eps": strict["extra cost vs MinRisk (%)"]})
-    if (ALL.model == "Baseline-FIFO").any():
-        S["E_D Baseline-FIFO"] = by[by.model == "Baseline-FIFO"].E_D
     S.to_csv(out_dir / "scenario_replications.csv")
     g = S.groupby(level="scenario")
     order = [s for s in SCENARIOS if s in S.index.get_level_values(0)]

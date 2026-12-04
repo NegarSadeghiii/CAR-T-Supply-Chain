@@ -12,7 +12,7 @@ this order:
   2. collection days, uniform integers on 1..10;
   3. a random permutation; the urgent patients are the first round(share * N) of it, so the 10% set is inside
      the 20% set, which is inside the 30% set.
-Patients are numbered p1..pN by collection day (ties in generation order); the number only breaks FIFO ties.
+Patients are numbered p1..pN by collection day (ties in generation order).
 The same patients are used for every ND, capacity layout and urgent share with that N and r.
 
 Parts 2 and 3 use continuous arrivals instead (functions daily_rates, generate_poisson and make_data_continuous,
@@ -133,22 +133,27 @@ def instance_path(out_dir, N, r):
     return Path(out_dir) / "instances" / f"patients_N{N}_r{r:02d}.csv"
 
 
-def write_instances(out_dir):
+def write_instance(out_dir, N, r):
+    """Generate the (N, r) patient list once and save it; an existing file is kept (and reused)."""
+    path = instance_path(out_dir, N, r)
+    if path.exists():
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    df = generate(N, r)
+    cnt = df.region.value_counts()
+    assert (cnt.get("East", 0), cnt.get("Central", 0), cnt.get("West", 0)) == tuple(region_counts(N).values())
+    for s in SHARES:
+        assert (df[f"urgent at {int(round(s * 100))}%"] == "U").sum() == round(s * N)
+    u = {s: set(df[df[f"urgent at {int(round(s * 100))}%"] == "U"].p) for s in SHARES}
+    assert u[0.10] <= u[0.20] <= u[0.30]
+    df.to_csv(path, index=False)
+
+
+def write_instances(out_dir, n_levels=N_LEVELS, reps=REPS):
     """Generate every (N, r) patient list once and save it; existing files are kept (and reused by the runs)."""
-    for N in N_LEVELS:
-        for r in REPS:
-            path = instance_path(out_dir, N, r)
-            if path.exists():
-                continue
-            path.parent.mkdir(parents=True, exist_ok=True)
-            df = generate(N, r)
-            cnt = df.region.value_counts()
-            assert (cnt.get("East", 0), cnt.get("Central", 0), cnt.get("West", 0)) == tuple(region_counts(N).values())
-            for s in SHARES:
-                assert (df[f"urgent at {int(round(s * 100))}%"] == "U").sum() == round(s * N)
-            u = {s: set(df[df[f"urgent at {int(round(s * 100))}%"] == "U"].p) for s in SHARES}
-            assert u[0.10] <= u[0.20] <= u[0.30]
-            df.to_csv(path, index=False)
+    for N in n_levels:
+        for r in reps:
+            write_instance(out_dir, N, r)
 
 
 @functools.lru_cache(maxsize=None)
@@ -165,7 +170,6 @@ def make_data(out_dir, ND, N, layout, share, r):
     d.update(ND=ND, NT=int(pat["collection day"].max()) + ND + 2, FCAP=dict(zip(base["M"], LAYOUTS[layout])),
              P=list(pat.p), A=dict(zip(pat.p, pat["collection day"].astype(int))), SITE=dict(zip(pat.p, pat.site)),
              HOSP=dict(zip(pat.p, pat.hospital)), G=dict(zip(pat.p, pat[gcol])))
-    d["ORDER"] = sorted(d["P"], key=lambda p: (d["A"][p], pnum(p)))     # FIFO order: collection day, then index
     return d
 
 
@@ -231,7 +235,6 @@ def make_data_continuous(pat, ND, lines, fcap_day=None, delay1=None, delay2=None
         d["DELAY1"] = dict(delay1)
     if delay2:
         d["DELAY2"] = dict(delay2)
-    d["ORDER"] = sorted(d["P"], key=lambda p: (d["A"][p], pnum(p)))
     return d
 
 

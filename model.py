@@ -4,7 +4,7 @@ Variable X[p, k] = 1 if patient p uses plan k = (m, j1, j2, t): facility m, outb
 manufacturing start day t. Precomputed for every admissible plan (t >= arrival, TRT <= ND, delivery <= NT):
     arrival = a_p + T_LS + TT1,  wait = t - arrival,  delivery = t + T_MFE + T_QC + TT2
     cost = CVM + TT1*U1 + TT2*U2 + HC*wait,  riskD / riskU = pi[g_p, delivery - a_p, D / U]
-Constraints: one plan per patient (C9); time-indexed capacity (C10); FIFO (C14-C16, Baseline-FIFO only).
+Constraints: one plan per patient (C9); time-indexed capacity (C10).
 Every model minimises total cost (cost only, no weights); E_D = sum riskD*X is either free, used as a tie-break,
 or limited from above (E_D <= epsilon). E_U = sum riskU*X is reported, never optimised.
 """
@@ -55,25 +55,9 @@ def enumerate_plans(d):
     return plans
 
 
-def fifo_pairs(d, by_pm):
-    """(m, p, q) with p before q in FIFO order, both admissible at m, and start windows that overlap
-    (p's latest start at m after q's earliest). Ported from branch pilot-continuous-arrivals. Pairs left out
-    satisfy S_p <= S_q for every choice, so dropping their constraints does not change the feasible set."""
-    window = {key: (min(k[4] for k in ks), max(k[4] for k in ks)) for key, ks in by_pm.items()}
-    for m in d["M"]:
-        at_m = [p for p in d["ORDER"] if (p, m) in window]
-        for i, p in enumerate(at_m):
-            p_latest = window[p, m][1]
-            for q in at_m[i + 1:]:
-                if p_latest > window[q, m][0]:
-                    yield m, p, q
-
-
-def build_model(d, plans, fifo, prune_fifo=False):
-    """fifo=True: Baseline-FIFO. fifo=False: the model shared by Baseline-MinRisk, the ED_cap diagnostic and
-    PatientAware; its side constraints (cost cap, E_D limit) are switched on per solve.
-    prune_fifo=True generates FIFO constraints only for pairs that can be violated (same model, fewer rows);
-    Part 1 was run without pruning."""
+def build_model(d, plans):
+    """The model shared by Baseline-MinRisk, the ED_cap diagnostic and PatientAware; its side constraints
+    (cost cap, E_D limit) are switched on per solve."""
     mdl = pyo.ConcreteModel()
     mdl.K = pyo.Set(initialize=list(plans), dimen=5, ordered=True)
     mdl.X = pyo.Var(mdl.K, domain=pyo.Binary)
@@ -86,22 +70,6 @@ def build_model(d, plans, fifo, prune_fifo=False):
         ks = [k for tt in range(max(1, t - d["T_MFE"] + 1), t + 1) for k in by_mt.get((m, tt), [])]
         return sum(mdl.X[k] for k in ks) <= lines_on(d, m, t) if ks else pyo.Constraint.Skip
     mdl.R2 = pyo.Constraint(d["M"], range(1, d["NT"] + 1), rule=r2)
-    mdl.FIFO = pyo.ConstraintList()                                                                       # C14-C16
-    if fifo:
-        z = {(p, m): sum(mdl.X[k] for k in by_p[p] if k[1] == m) for p in d["P"] for m in d["M"]}
-        S = {p: sum(k[4] * mdl.X[k] for k in by_p[p]) for p in d["P"]}
-        if prune_fifo:
-            by_pm = {}
-            for k in plans:
-                by_pm.setdefault((k[0], k[1]), []).append(k)
-            for m, p, q in fifo_pairs(d, by_pm):
-                mdl.FIFO.add(S[p] <= S[q] + d["NT"] * (2 - z[p, m] - z[q, m]))
-        else:
-            order = d["ORDER"]
-            for m in d["M"]:
-                for i, p in enumerate(order):
-                    for q in order[i + 1:]:
-                        mdl.FIFO.add(S[p] <= S[q] + d["NT"] * (2 - z[p, m] - z[q, m]))
     mdl.cost = pyo.Expression(expr=sum(plans[k]["cost"] * mdl.X[k] for k in plans))
     mdl.ED = pyo.Expression(expr=sum(plans[k]["riskD"] * mdl.X[k] for k in plans))
     mdl.EU = pyo.Expression(expr=sum(plans[k]["riskU"] * mdl.X[k] for k in plans))
@@ -193,7 +161,7 @@ def plan_table(d, plans, mdl):
     return pd.DataFrame(rows)
 
 
-def check_plan(d, plans, tab, mdl, fifo, eps=None):
+def check_plan(d, plans, tab, mdl, eps=None):
     out = {}
     out["one plan per patient"] = len(tab) == len(d["P"]) and set(tab.p) == set(d["P"])
     keys = [(r.p, r.facility, r.j1, r.j2, int(r.start)) for r in tab.itertuples()]
@@ -213,13 +181,6 @@ def check_plan(d, plans, tab, mdl, fifo, eps=None):
     out["E_D recomputed = solver value (1e-6)"] = abs(ed - pyo.value(mdl.ED)) <= 1e-6
     if eps is not None:
         out["E_D <= epsilon"] = ed <= eps + 1e-6
-    if fifo:
-        rank = {p: i for i, p in enumerate(d["ORDER"])}
-        ok = True
-        for m in d["M"]:
-            s = tab[tab.facility == m].assign(o=lambda x: x.p.map(rank)).sort_values("o").start.values
-            ok &= bool((np.diff(s) >= 0).all())
-        out["FIFO holds"] = ok
     return out
 
 
@@ -237,10 +198,9 @@ def plan_metrics(tab):
 pa_label = lambda eps: f"PatientAware (eps={eps:.3f})"
 
 
-def solve_models(d, plans, solver, time_limit, threads, with_fifo=False, prune_fifo=True, log=None):
+def solve_models(d, plans, solver, time_limit, threads, n_eps=N_EPS, log=None):
     """ED_cap (diagnostic) first; if it has no solution the instance is set aside. Otherwise Baseline-MinRisk
-    (two solves) and PatientAware at N_EPS values of eps from ED_minrisk down to ED_cap. Baseline-FIFO is built and
-    solved only with with_fifo=True (off by default in Parts 2 and 3; Part 1 uses run_doe.py, which always has it).
+    (two solves) and PatientAware at n_eps values of eps from ED_minrisk down to ED_cap (n_eps=0: no eps levels).
     Returns dict(rows, checks, plans, set_aside, reason). Row and check fields match Part 1 (run_doe.py)."""
     log = log or (lambda *a: None)
     rows, checks, plan_frames = [], [], []
@@ -249,16 +209,16 @@ def solve_models(d, plans, solver, time_limit, threads, with_fifo=False, prune_f
         checks.append(dict(model=model, check=check, result=ok if isinstance(ok, str) else ("PASS" if ok else "FAIL"),
                            note=note))
 
-    def record(model, s, mdl, fifo=False, eps=None, eps_step=np.nan, extra=None):
+    def record(model, s, mdl, eps=None, eps_step=np.nan, extra=None):
         row = dict(model=model, eps=eps if eps is not None else np.nan, eps_step=eps_step, status=s["status"],
                    objective=s["objective"], best_bound=s["best_bound"], mip_gap=s["mip_gap"], solve_s=s["solve_s"],
-                   n_fifo_constraints=len(mdl.FIFO), **(extra or {}))
+                   **(extra or {}))
         chk(model, "solve optimal or logged", True if s["status"] == "optimal"
             else f"LOGGED ({s['status']}, gap {s['mip_gap']:.2e})" if s["has_solution"] else f"LOGGED ({s['status']})")
         if s["has_solution"]:
             tab = plan_table(d, plans, mdl)
             row.update(plan_metrics(tab))
-            for c, ok in check_plan(d, plans, tab, mdl, fifo=fifo, eps=eps).items():
+            for c, ok in check_plan(d, plans, tab, mdl, eps=eps).items():
                 chk(model, c, ok)
             plan_frames.append(tab.assign(model=model))
         rows.append(row)
@@ -277,19 +237,12 @@ def solve_models(d, plans, solver, time_limit, threads, with_fifo=False, prune_f
         return done(True, "no patients")
     if len({k[0] for k in plans}) < len(d["P"]):
         return done(True, "a patient has no admissible plan within ND")
-    mdl = build_model(d, plans, fifo=False)
+    mdl = build_model(d, plans)
     opt = new_solver(solver, time_limit, threads)
     r_cap = record("ED_cap (diagnostic)", solve(opt, mdl, "ED"), mdl)
     if "E_D" not in r_cap:
         return done(True, f"ED_cap: {r_cap['status']}")
     ED["cap"] = r_cap["E_D"]
-
-    r_fifo = {}
-    if with_fifo:
-        mf = build_model(d, plans, fifo=True, prune_fifo=prune_fifo)
-        log(f"    Baseline-FIFO: {len(mf.FIFO):,} FIFO constraints")
-        r_fifo = record("Baseline-FIFO", solve(new_solver(solver, time_limit, threads), mf), mf, fifo=True)
-        del mf
 
     sa = solve(opt, mdl, "cost")
     if sa["has_solution"]:
@@ -303,9 +256,9 @@ def solve_models(d, plans, solver, time_limit, threads, with_fifo=False, prune_f
     ED["minrisk"] = r_min.get("E_D", np.nan)
 
     pa_rows = []
-    if np.isfinite(ED["minrisk"]):
-        for step in range(1, N_EPS + 1):
-            eps = ED["minrisk"] - (step - 1) / (N_EPS - 1) * (ED["minrisk"] - ED["cap"])
+    if np.isfinite(ED["minrisk"]) and n_eps:
+        for step in range(1, n_eps + 1):
+            eps = ED["minrisk"] - (step - 1) / max(n_eps - 1, 1) * (ED["minrisk"] - ED["cap"])
             pa_rows.append(record(pa_label(eps), solve(opt, mdl, "cost", eps=eps), mdl, eps=eps, eps_step=step))
     for row in pa_rows:
         if "cost" in row and "cost" in r_min:
@@ -314,9 +267,6 @@ def solve_models(d, plans, solver, time_limit, threads, with_fifo=False, prune_f
                         "E_D reduction vs MinRisk": red,
                         "E_D reduction vs MinRisk (%)": 100 * red / r_min["E_D"] if r_min["E_D"] > 0 else np.nan,
                         "cost per protected patient (USD)": extra / red if red > 1e-9 else np.nan})
-    if "cost" in r_fifo and "cost" in r_min:
-        chk("Baseline-MinRisk", "Baseline-MinRisk cost <= Baseline-FIFO cost", r_min["cost"] <= r_fifo["cost"] + 1e-6,
-            f"{r_min['cost']:,.2f} vs {r_fifo['cost']:,.2f}")
     if pa_rows and "cost" in pa_rows[0] and "cost" in r_min:
         chk(pa_rows[0]["model"], "PatientAware at eps=ED_minrisk has the cost of Baseline-MinRisk (limit inactive)",
             abs(pa_rows[0]["cost"] - r_min["cost"]) <= 1e-6 * max(1.0, r_min["cost"]),

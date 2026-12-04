@@ -1,10 +1,9 @@
 """Main experimental design with the epsilon-constraint model.
 
-Per instance (factors A-D x replication) nine solves:
-  Baseline-FIFO                     min cost with FIFO                                                  (1 solve)
+Per instance (factors A-D x replication) eight solves:
   Baseline-MinRisk                  (a) min cost -> C*; (b) min E_D s.t. cost <= C*(1+1e-6); E_D = ED_minrisk   (2)
   ED_cap (diagnostic)               min E_D subject to capacity only (no cost term)                     (1)
-  PatientAware (eps=...)            min cost s.t. E_D <= eps, no FIFO, for 5 values of eps evenly spaced
+  PatientAware (eps=...)            min cost s.t. E_D <= eps, for 5 values of eps evenly spaced
                                     from ED_minrisk (cheapest) down to ED_cap (safest)                  (5)
 Rows and files are labelled by the numeric eps (3 decimals). The column eps_step (1 = ED_minrisk ... 5 = ED_cap)
 only records the position of a level so that levels can be averaged across instances.
@@ -15,8 +14,6 @@ Usage
   python run_doe.py --solver gurobi          # Gurobi through gurobipy (needs a full license)
   python run_doe.py --smoke                  # 2 instances only, written to results_doe_smoke/
   python run_doe.py --tables-only            # rebuild all_runs.csv, tables and checks from the cache
-  python run_doe.py --fix-timeouts           # re-solve, with no time limit, the Baseline-FIFO solves that stopped at
-                                             # the time limit; updates all_runs.csv, checks, plans, cache and tables
   python figures.py                          # trade-off figure, after the run
 Every finished instance is cached in results_doe/_cache/, so an interrupted run resumes where it stopped.
 """
@@ -74,27 +71,23 @@ def run_instance(job):
         checks.append(dict(instance=name, model=model, check=check,
                            result=ok if isinstance(ok, str) else ("PASS" if ok else "FAIL"), note=note))
 
-    def record(model, s, mdl, fifo=False, eps=None, eps_step=np.nan, extra=None):
+    def record(model, s, mdl, eps=None, eps_step=np.nan, extra=None):
         row = dict(common, model=model, eps=eps if eps is not None else np.nan, eps_step=eps_step,
                    status=s["status"], objective=s["objective"], best_bound=s["best_bound"], mip_gap=s["mip_gap"],
-                   solve_s=s["solve_s"], n_fifo_constraints=len(mdl.FIFO), **(extra or {}))
+                   solve_s=s["solve_s"], **(extra or {}))
         chk(model, "solve optimal or logged", True if s["status"] == "optimal"
             else f"LOGGED ({s['status']}, gap {s['mip_gap']:.2e})" if s["has_solution"] else f"LOGGED ({s['status']})")
         if s["has_solution"]:
             tab = M.plan_table(d, plans, mdl)
             row.update(M.plan_metrics(tab))
-            for c, ok in M.check_plan(d, plans, tab, mdl, fifo=fifo, eps=eps).items():
+            for c, ok in M.check_plan(d, plans, tab, mdl, eps=eps).items():
                 chk(model, c, ok)
             plan_frames.append(tab.assign(instance=name, model=model))
         rows.append(row)
         return row
 
-    # 1. Baseline-FIFO
-    mf = M.build_model(d, plans, fifo=True)
-    r_fifo = record("Baseline-FIFO", M.solve(M.new_solver(solver, time_limit, threads), mf), mf, fifo=True)
-
-    # 2. Baseline-MinRisk (two solves), 3. ED_cap, 4. PatientAware: one shared model and solver object
-    mdl = M.build_model(d, plans, fifo=False)
+    # Baseline-MinRisk (two solves), ED_cap, PatientAware: one shared model and solver object
+    mdl = M.build_model(d, plans)
     opt = M.new_solver(solver, time_limit, threads)
     sa = M.solve(opt, mdl, "cost")
     if sa["has_solution"]:
@@ -128,9 +121,6 @@ def run_instance(job):
                         "cost per protected patient (USD)": extra / red if red > 1e-9 else np.nan})
 
     # instance-level checks
-    if "cost" in r_fifo and "cost" in r_min:
-        chk("Baseline-MinRisk", "Baseline-MinRisk cost <= Baseline-FIFO cost", r_min["cost"] <= r_fifo["cost"] + 1e-6,
-            f"{r_min['cost']:,.2f} vs {r_fifo['cost']:,.2f}")
     if pa_rows and "cost" in pa_rows[0] and "cost" in r_min:
         top = pa_rows[0]
         chk(top["model"], "PatientAware at eps=ED_minrisk has the cost of Baseline-MinRisk (limit inactive)",
@@ -209,7 +199,7 @@ def make_tables(ALL, out_dir):
     bc = ALL[(ALL.ND == BASE_CASE["ND"]) & (ALL.N == BASE_CASE["N"]) & (ALL.layout == BASE_CASE["layout"])
              & np.isclose(ALL.urgent_share, BASE_CASE["share"])]
     rows = []
-    for model, sub in [("Baseline-FIFO", bc[bc.model == "Baseline-FIFO"]), ("Baseline-MinRisk", bc[bc.model == "Baseline-MinRisk"])] + \
+    for model, sub in [("Baseline-MinRisk", bc[bc.model == "Baseline-MinRisk"])] + \
                       [(None, bc[bc.eps_step == s]) for s in range(1, N_EPS + 1)]:
         if not len(sub):
             continue
@@ -236,8 +226,11 @@ COLS = ["instance", "ND", "N", "layout", "lines", "urgent_share", "rep", "model"
         "status", "objective", "best_bound", "mip_gap", "cost", "E_D", "E_U",
         "extra cost vs MinRisk (USD)", "extra cost vs MinRisk (%)", "E_D reduction vs MinRisk", "E_D reduction vs MinRisk (%)",
         "cost per protected patient (USD)", "mean wait urgent", "max wait urgent", "mean wait regular", "max wait regular",
-        "non-nearest assignments", "max TRT", "solve_s", "C* (stage a)", "stage a gap", "n_plans", "n_fifo_constraints",
+        "non-nearest assignments", "max TRT", "solve_s", "C* (stage a)", "stage a gap", "n_plans",
         "NT", "n_urgent", "note"]
+
+
+LEGACY_MODEL = "Baseline-FIFO"   # model of older versions (before FIFO was removed); dropped from rebuilt outputs
 
 
 def collect(keys, out_dir):
@@ -246,7 +239,12 @@ def collect(keys, out_dir):
         cache = out_dir / "_cache" / f"{instance_name(k)}.pkl"
         if cache.exists():
             with open(cache, "rb") as fh:
-                results.append(pickle.load(fh))
+                res = pickle.load(fh)
+            res["rows"] = [r for r in res["rows"] if r["model"] != LEGACY_MODEL]
+            res["checks"] = [c for c in res["checks"] if c["model"] != LEGACY_MODEL and LEGACY_MODEL not in c["check"]]
+            if len(res["plans"]):
+                res["plans"] = res["plans"][res["plans"].model != LEGACY_MODEL]
+            results.append(res)
     return results
 
 
@@ -290,85 +288,6 @@ def report(results, out_dir, n_expected):
         print(bad.to_string(index=False))
 
 
-def fix_timeouts(out_dir, solver, threads):
-    """Re-solve with no time limit every Baseline-FIFO row of all_runs.csv whose status starts with 'time limit'.
-    Works from all_runs.csv (the cache is used and updated too when it exists)."""
-    runs_path = out_dir / "all_runs.csv"
-    if not runs_path.exists():
-        sys.exit(f"{runs_path} not found: run the experiment first (python run_doe.py ...)")
-    ALL = pd.read_csv(runs_path)
-    if "note" not in ALL:
-        ALL["note"] = ""
-    ALL["note"] = ALL["note"].fillna("").astype(object)
-    todo = ALL[(ALL.model == "Baseline-FIFO") & ALL.status.str.startswith("time limit")]
-    print(f"{len(todo)} Baseline-FIFO solve(s) stopped at the time limit in {runs_path}")
-    if todo.empty:
-        return
-    print(todo[["instance", "status", "mip_gap", "solve_s"]].to_string(index=False))
-    chk_path, plans_path = out_dir / "checks.csv", out_dir / "all_plans.csv.gz"
-    CHK = pd.read_csv(chk_path) if chk_path.exists() else pd.DataFrame(columns=["instance", "model", "check", "result", "note"])
-    PL = pd.read_csv(plans_path) if plans_path.exists() else None
-    for idx, row in todo.iterrows():
-        key = (int(row.ND), int(row.N), row.layout, float(row.urgent_share), int(row.rep))
-        name = instance_name(key)
-        print(f"\n{name}: Baseline-FIFO, no time limit ...", flush=True)
-        d = I.make_data(str(out_dir), *key)
-        plans = M.enumerate_plans(d)
-        mf = M.build_model(d, plans, fifo=True)
-        s = M.solve(M.new_solver(solver, None, threads), mf)
-        print(f"  {s['status']}  objective {s['objective']:,.2f}  gap {s['mip_gap']:.2e}  {s['solve_s']:,.1f}s "
-              f"(before: {row.status}, gap {row.mip_gap:.2e}, {row.solve_s:.1f}s)")
-        new = dict(status=s["status"], objective=s["objective"], best_bound=s["best_bound"], mip_gap=s["mip_gap"],
-                   solve_s=s["solve_s"], note=f"re-solved without time limit (was: {row.status}, gap {row.mip_gap:.2e}, "
-                                               f"{row.solve_s:.1f}s, cost {row.cost:,.2f})")
-        new_checks = [dict(instance=name, model="Baseline-FIFO", check="solve optimal or logged",
-                           result="PASS" if s["status"] == "optimal" else f"LOGGED ({s['status']}, gap {s['mip_gap']:.2e})", note="")]
-        tab = None
-        if s["has_solution"]:
-            tab = M.plan_table(d, plans, mf)
-            new.update(M.plan_metrics(tab))
-            new_checks += [dict(instance=name, model="Baseline-FIFO", check=c, result="PASS" if ok else "FAIL", note="")
-                           for c, ok in M.check_plan(d, plans, tab, mf, fifo=True).items()]
-            mr = ALL[(ALL.instance == name) & (ALL.model == "Baseline-MinRisk")]
-            if len(mr) and pd.notna(mr.cost.iloc[0]):
-                new_checks.append(dict(instance=name, model="Baseline-MinRisk", check="Baseline-MinRisk cost <= Baseline-FIFO cost",
-                                       result="PASS" if mr.cost.iloc[0] <= new["cost"] + 1e-6 else "FAIL",
-                                       note=f"{mr.cost.iloc[0]:,.2f} vs {new['cost']:,.2f}"))
-        for c, v in new.items():
-            if c not in ALL:
-                ALL[c] = np.nan
-            ALL.at[idx, c] = v
-        drop = (CHK.instance == name) & ((CHK.model == "Baseline-FIFO") |
-                                         (CHK.check == "Baseline-MinRisk cost <= Baseline-FIFO cost"))
-        CHK = pd.concat([CHK[~drop], pd.DataFrame(new_checks)], ignore_index=True)
-        if PL is not None and tab is not None:
-            PL = pd.concat([PL[~((PL.instance == name) & (PL.model == "Baseline-FIFO"))],
-                            tab.assign(instance=name, model="Baseline-FIFO")], ignore_index=True)
-        cache = out_dir / "_cache" / f"{name}.pkl"
-        if cache.exists():                                   # keep the cache consistent with the CSV files
-            with open(cache, "rb") as fh:
-                res = pickle.load(fh)
-            for r_ in res["rows"]:
-                if r_["model"] == "Baseline-FIFO":
-                    r_.update(new)
-            res["checks"] = [c for c in res["checks"] if not (c["model"] == "Baseline-FIFO" or
-                                                              c["check"] == "Baseline-MinRisk cost <= Baseline-FIFO cost")] + new_checks
-            if tab is not None and len(res["plans"]):
-                res["plans"] = pd.concat([res["plans"][res["plans"].model != "Baseline-FIFO"],
-                                          tab.assign(instance=name, model="Baseline-FIFO")], ignore_index=True)
-            with open(cache, "wb") as fh:
-                pickle.dump(res, fh)
-    ALL.to_csv(runs_path, index=False)
-    CHK.to_csv(chk_path, index=False)
-    if PL is not None:
-        PL.to_csv(plans_path, index=False, compression="gzip")
-    make_tables(ALL, out_dir)
-    print(f"\nupdated {runs_path.name}, {chk_path.name}" + (f", {plans_path.name}" if PL is not None else "")
-          + " and the tables")
-    left = ALL[(ALL.model == "Baseline-FIFO") & ALL.status.str.startswith("time limit")]
-    print(f"Baseline-FIFO solves still at the time limit: {len(left)}")
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--solver", choices=["highs", "gurobi"], default="highs")
@@ -379,17 +298,12 @@ def main():
     ap.add_argument("--smoke", action="store_true", help="2 instances only (base case r1 and the largest, ND52 N60 C4 30%% r1)")
     ap.add_argument("--tables-only", action="store_true", help="no solving: rebuild outputs from the cache")
     ap.add_argument("--rerun", action="store_true", help="ignore and overwrite the cache")
-    ap.add_argument("--fix-timeouts", action="store_true",
-                    help="re-solve, with no time limit, the Baseline-FIFO solves that stopped at the time limit")
     args = ap.parse_args()
 
     out_dir = Path(args.out) if args.out else (ROOT / "results_doe_smoke" if args.smoke else OUT_DIR)
     (out_dir / "_cache").mkdir(parents=True, exist_ok=True)
     I.write_instances(out_dir)                       # the 20 patient lists (kept if they already exist)
     keys = SMOKE_KEYS if args.smoke else KEYS
-    if args.fix_timeouts:
-        fix_timeouts(out_dir, args.solver, args.threads or 0)
-        return
     if args.tables_only:
         report(collect(keys, out_dir), out_dir, len(keys))
         return
@@ -399,7 +313,7 @@ def main():
     threads = args.threads if args.threads is not None else (0 if args.workers == 1 else 1)
     jobs = [(k, str(out_dir), args.solver, args.time_limit, threads) for k in keys]
     n_cached = sum((out_dir / "_cache" / f"{instance_name(k)}.pkl").exists() for k in keys)
-    print(f"{len(keys)} instances x 9 solves, solver {args.solver}, {args.workers} worker(s), threads per solve "
+    print(f"{len(keys)} instances x 8 solves, solver {args.solver}, {args.workers} worker(s), threads per solve "
           f"{threads or 'solver default'}, time limit {args.time_limit:.0f}s; {n_cached} instances already cached -> {out_dir}",
           flush=True)
     t0 = time.time()
@@ -409,7 +323,7 @@ def main():
         st = [r["status"] for r in res["rows"]]
         bad = [f"{r['model']}: {r['status']} (gap {r['mip_gap']:.2e})" for r in res["rows"] if r["status"] != "optimal"]
         print(f"[{i:>3}/{len(jobs)}] {res['rows'][0]['instance']:<24s} {res['seconds']:7.1f}s  "
-              f"{st.count('optimal')}/{len(st)} results optimal (9 solves)  elapsed {time.time() - t0:,.0f}s"
+              f"{st.count('optimal')}/{len(st)} results optimal (8 solves)  elapsed {time.time() - t0:,.0f}s"
               + (f"  NOT OPTIMAL: {'; '.join(bad)}" if bad else ""), flush=True)
 
     if args.workers > 1:

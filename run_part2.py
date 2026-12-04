@@ -11,8 +11,7 @@ Hospitals are drawn with the same regional shares as before (East 0.60, Central 
 within a region); the urgent patients are the first round(share * N) of a random permutation.
 
 Per instance: the helper solve ED_cap first; if it is infeasible the instance is set aside. Otherwise
-Baseline-MinRisk and PatientAware at 5 eps values from ED_minrisk down to ED_cap. Baseline-FIFO is left out
-(its model grows with the square of the number of patients); --with-fifo adds it back.
+Baseline-MinRisk and PatientAware at 5 eps values from ED_minrisk down to ED_cap.
 Time limit 3,600 s per solve; status and gap are recorded.
 
 The design always has DESIGN_SIZE points; --n K runs the first K of them, so smaller and larger runs share their
@@ -91,14 +90,13 @@ def peak_memory_gb():
     return v / 1024 ** 3 if sys.platform == "darwin" else v / 1024 ** 2
 
 
-def solve_and_cache(info, d, plans, cache, solver, time_limit, threads, with_fifo=False, extra_rows=None):
+def solve_and_cache(info, d, plans, cache, solver, time_limit, threads, n_eps=M.N_EPS, extra_rows=None):
     t0 = time.time()
     log = lambda msg: print(f"  [{info['instance']}] {msg.strip()}", flush=True)
     log(f"N {info['N']}, {info['n_plans']:,} plans, NT {d['NT']}: solving")
-    res = M.solve_models(d, plans, solver, time_limit, threads, with_fifo=with_fifo, prune_fifo=True, log=log)
+    res = M.solve_models(d, plans, solver, time_limit, threads, n_eps=n_eps, log=log)
     info.update(set_aside=res["set_aside"], set_aside_reason=res["reason"], seconds=time.time() - t0,
-                peak_memory_GB=peak_memory_gb(), with_fifo=with_fifo,
-                n_fifo_constraints=next((r["n_fifo_constraints"] for r in res["rows"] if r["model"] == "Baseline-FIFO"), np.nan))
+                peak_memory_GB=peak_memory_gb())
     for r in res["rows"]:
         r.update({k: v for k, v in info.items() if k not in ("seconds",)}, **(extra_rows or {}))
     for c in res["checks"]:
@@ -114,12 +112,11 @@ def solve_and_cache(info, d, plans, cache, solver, time_limit, threads, with_fif
 
 
 def part2_job(job):
-    row, out_dir, solver, time_limit, threads, with_fifo = job
+    row, out_dir, solver, time_limit, threads = job
     pat, d, lines = build_instance(row)
     plans = M.enumerate_plans(d)
     info = instance_info(row, pat, d, lines, plans)
-    solve_and_cache(info, d, plans, Path(out_dir) / "_cache" / f"{row['instance']}.pkl", solver, time_limit, threads,
-                    with_fifo=with_fifo)
+    solve_and_cache(info, d, plans, Path(out_dir) / "_cache" / f"{row['instance']}.pkl", solver, time_limit, threads)
 
 
 def _child(fn, job, max_mem_gb):
@@ -194,7 +191,7 @@ RUN_COLS = ["instance", "ND", "urgent_share", "demand", "arrival_days", "lines_P
             "extra cost vs MinRisk (USD)", "extra cost vs MinRisk (%)", "E_D reduction vs MinRisk",
             "E_D reduction vs MinRisk (%)", "cost per protected patient (USD)", "mean wait urgent", "max wait urgent",
             "mean wait regular", "max wait regular", "non-nearest assignments", "max TRT", "solve_s", "C* (stage a)",
-            "stage a gap", "n_plans", "n_fifo_constraints", "NT", "seed"]
+            "stage a gap", "n_plans", "NT", "seed"]
 
 
 def instance_table(results):
@@ -203,8 +200,8 @@ def instance_table(results):
         info, by = dict(res["info"]), {r["model"]: r for r in res["rows"]}
         strict = next((r for r in res["rows"] if r.get("eps_step") == M.N_EPS), {})
         mid = next((r for r in res["rows"] if r.get("eps_step") == 3), {})
-        info.update({"E_D Baseline-FIFO": by.get("Baseline-FIFO", {}).get("E_D", np.nan),
-                     "E_D Baseline-MinRisk": by.get("Baseline-MinRisk", {}).get("E_D", np.nan),
+        info = {k: v for k, v in info.items() if "fifo" not in k.lower()}       # keys of older versions
+        info.update({"E_D Baseline-MinRisk": by.get("Baseline-MinRisk", {}).get("E_D", np.nan),
                      "ED_cap": by.get("ED_cap (diagnostic)", {}).get("E_D", np.nan),
                      "cost Baseline-MinRisk": by.get("Baseline-MinRisk", {}).get("cost", np.nan),
                      "E_D reduction at strictest eps": strict.get("E_D reduction vs MinRisk", np.nan),
@@ -259,7 +256,6 @@ def main():
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--threads", type=int, help="solver threads per solve (default: solver default with 1 worker, 1 otherwise)")
     ap.add_argument("--time-limit", type=float, default=TIME_LIMIT)
-    ap.add_argument("--with-fifo", action="store_true", help="also build and solve Baseline-FIFO (off by default)")
     ap.add_argument("--stop-after-min", type=float, help="stop the run if one instance takes longer (default 10 for --pilot)")
     ap.add_argument("--max-mem-gb", type=float, help="memory cap per instance process (Linux only)")
     ap.add_argument("--count-only", action="store_true", help="instance sizes only, no solving")
@@ -282,26 +278,20 @@ def main():
         for _, row in des.iterrows():
             pat, d, lines = build_instance(row)
             plans = M.enumerate_plans(d)
-            by_pm = {}
-            for k in plans:
-                by_pm.setdefault((k[0], k[1]), []).append(k)
-            n_fifo = sum(1 for _ in M.fifo_pairs(d, by_pm))
-            rows.append({**instance_info(row, pat, d, lines, plans), "FIFO constraints (pruned)": n_fifo})
+            rows.append(instance_info(row, pat, d, lines, plans))
         T = pd.DataFrame(rows)
         T.to_csv(out_dir / "sizes.csv", index=False)
         pd.set_option("display.width", 250, "display.max_columns", 30)
-        print(T[["instance", "ND", "arrival_days", "demand", "N", "n_plans", "FIFO constraints (pruned)", "lines_Philadelphia",
+        print(T[["instance", "ND", "arrival_days", "demand", "N", "n_plans", "lines_Philadelphia",
                  "lines_Houston", "lines_Los Angeles", "load busiest facility"]].to_string(index=False, float_format=lambda x: f"{x:,.2f}"))
         return
 
     if not args.tables_only:
         threads = args.threads if args.threads is not None else (0 if args.workers == 1 else 1)
         stop = (args.stop_after_min if args.stop_after_min is not None else (10 if args.pilot else None))
-        print(f"Part 2: {K} instances, solver {args.solver}, {args.workers} worker(s), time limit {args.time_limit:.0f}s, "
-              f"Baseline-FIFO {'on' if args.with_fifo else 'off'}"
+        print(f"Part 2: {K} instances, solver {args.solver}, {args.workers} worker(s), time limit {args.time_limit:.0f}s"
               + (f", stop if one instance takes > {stop:g} min" if stop else "") + f" -> {out_dir}", flush=True)
-        jobs = [(row.to_dict(), str(out_dir), args.solver, args.time_limit, threads, args.with_fifo)
-                for _, row in des.iterrows()]
+        jobs = [(row.to_dict(), str(out_dir), args.solver, args.time_limit, threads) for _, row in des.iterrows()]
         done, stopped = run_jobs(part2_job, jobs, names, cache_of, args.workers, stop * 60 if stop else None, args.max_mem_gb)
     else:
         stopped = None

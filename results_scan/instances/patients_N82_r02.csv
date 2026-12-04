@@ -1,0 +1,83 @@
+p,collection day,site,hospital,city,region,permutation rank,urgent at 10%,urgent at 20%,urgent at 30%
+p1,1,c4,h4,"Baltimore, MD",East,75,R,R,R
+p2,1,c1,h1,"Boston, MA",East,27,R,R,R
+p3,1,c2,h2,"New York, NY",East,34,R,R,R
+p4,1,c4,h4,"Baltimore, MD",East,36,R,R,R
+p5,1,c2,h2,"New York, NY",East,49,R,R,R
+p6,1,c5,h5,"Durham, NC",East,56,R,R,R
+p7,1,c8,h8,"Denver, CO",Central,1,U,U,U
+p8,1,c9,h9,"Los Angeles, CA",West,15,R,U,U
+p9,1,c9,h9,"Los Angeles, CA",West,23,R,R,U
+p10,1,c10,h10,"Palo Alto, CA",West,60,R,R,R
+p11,1,c9,h9,"Los Angeles, CA",West,55,R,R,R
+p12,2,c1,h1,"Boston, MA",East,14,R,U,U
+p13,2,c2,h2,"New York, NY",East,52,R,R,R
+p14,2,c5,h5,"Durham, NC",East,62,R,R,R
+p15,2,c1,h1,"Boston, MA",East,21,R,R,U
+p16,2,c8,h8,"Denver, CO",Central,69,R,R,R
+p17,2,c10,h10,"Palo Alto, CA",West,16,R,U,U
+p18,2,c9,h9,"Los Angeles, CA",West,41,R,R,R
+p19,3,c1,h1,"Boston, MA",East,63,R,R,R
+p20,3,c4,h4,"Baltimore, MD",East,4,U,U,U
+p21,3,c1,h1,"Boston, MA",East,48,R,R,R
+p22,3,c1,h1,"Boston, MA",East,46,R,R,R
+p23,3,c6,h6,"Chicago, IL",East,67,R,R,R
+p24,3,c9,h9,"Los Angeles, CA",West,38,R,R,R
+p25,4,c6,h6,"Chicago, IL",East,51,R,R,R
+p26,4,c4,h4,"Baltimore, MD",East,31,R,R,R
+p27,4,c7,h7,"Houston, TX",Central,81,R,R,R
+p28,4,c8,h8,"Denver, CO",Central,9,R,U,U
+p29,4,c8,h8,"Denver, CO",Central,10,R,U,U
+p30,5,c1,h1,"Boston, MA",East,61,R,R,R
+p31,5,c4,h4,"Baltimore, MD",East,40,R,R,R
+p32,6,c1,h1,"Boston, MA",East,8,U,U,U
+p33,6,c4,h4,"Baltimore, MD",East,64,R,R,R
+p34,6,c4,h4,"Baltimore, MD",East,12,R,U,U
+p35,6,c6,h6,"Chicago, IL",East,65,R,R,R
+p36,6,c6,h6,"Chicago, IL",East,58,R,R,R
+p37,6,c2,h2,"New York, NY",East,26,R,R,R
+p38,6,c7,h7,"Houston, TX",Central,7,U,U,U
+p39,6,c8,h8,"Denver, CO",Central,74,R,R,R
+p40,6,c9,h9,"Los Angeles, CA",West,29,R,R,R
+p41,6,c10,h10,"Palo Alto, CA",West,35,R,R,R
+p42,6,c9,h9,"Los Angeles, CA",West,71,R,R,R
+p43,7,c4,h4,"Baltimore, MD",East,33,R,R,R
+p44,7,c6,h6,"Chicago, IL",East,22,R,R,U
+p45,7,c3,h3,"Philadelphia, PA",East,2,U,U,U
+p46,7,c2,h2,"New York, NY",East,70,R,R,R
+p47,7,c1,h1,"Boston, MA",East,18,R,R,U
+p48,7,c10,h10,"Palo Alto, CA",West,28,R,R,R
+p49,7,c10,h10,"Palo Alto, CA",West,57,R,R,R
+p50,7,c10,h10,"Palo Alto, CA",West,37,R,R,R
+p51,8,c2,h2,"New York, NY",East,11,R,U,U
+p52,8,c2,h2,"New York, NY",East,25,R,R,U
+p53,8,c5,h5,"Durham, NC",East,13,R,U,U
+p54,8,c1,h1,"Boston, MA",East,82,R,R,R
+p55,8,c1,h1,"Boston, MA",East,6,U,U,U
+p56,8,c3,h3,"Philadelphia, PA",East,42,R,R,R
+p57,8,c7,h7,"Houston, TX",Central,76,R,R,R
+p58,8,c8,h8,"Denver, CO",Central,3,U,U,U
+p59,8,c10,h10,"Palo Alto, CA",West,47,R,R,R
+p60,8,c10,h10,"Palo Alto, CA",West,72,R,R,R
+p61,8,c9,h9,"Los Angeles, CA",West,78,R,R,R
+p62,9,c3,h3,"Philadelphia, PA",East,32,R,R,R
+p63,9,c2,h2,"New York, NY",East,43,R,R,R
+p64,9,c4,h4,"Baltimore, MD",East,30,R,R,R
+p65,9,c4,h4,"Baltimore, MD",East,24,R,R,U
+p66,9,c2,h2,"New York, NY",East,17,R,R,U
+p67,9,c4,h4,"Baltimore, MD",East,73,R,R,R
+p68,9,c8,h8,"Denver, CO",Central,79,R,R,R
+p69,9,c10,h10,"Palo Alto, CA",West,44,R,R,R
+p70,9,c9,h9,"Los Angeles, CA",West,77,R,R,R
+p71,9,c10,h10,"Palo Alto, CA",West,39,R,R,R
+p72,9,c10,h10,"Palo Alto, CA",West,19,R,R,U
+p73,9,c10,h10,"Palo Alto, CA",West,53,R,R,R
+p74,10,c5,h5,"Durham, NC",East,54,R,R,R
+p75,10,c3,h3,"Philadelphia, PA",East,80,R,R,R
+p76,10,c2,h2,"New York, NY",East,20,R,R,U
+p77,10,c5,h5,"Durham, NC",East,50,R,R,R
+p78,10,c2,h2,"New York, NY",East,59,R,R,R
+p79,10,c2,h2,"New York, NY",East,66,R,R,R
+p80,10,c3,h3,"Philadelphia, PA",East,45,R,R,R
+p81,10,c8,h8,"Denver, CO",Central,68,R,R,R
+p82,10,c10,h10,"Palo Alto, CA",West,5,U,U,U

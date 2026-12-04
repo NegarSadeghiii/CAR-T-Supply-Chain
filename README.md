@@ -7,27 +7,28 @@ solved repeatedly from the cheapest solution to the safest one. E_U is reported 
 
 | Model | What it solves |
 |---|---|
-| `Baseline-FIFO` | min cost, with FIFO at every facility (Part 1 only; in Parts 2 and 3 only with `--with-fifo`) |
 | `Baseline-MinRisk` | (a) min cost → C\*; (b) min E_D s.t. cost ≤ C\*(1 + 1e-6). Its E_D is `ED_minrisk` |
 | `ED_cap (diagnostic)` | min E_D subject to capacity only (no cost term) |
-| `PatientAware (eps=…)` | min cost s.t. E_D ≤ ε, no FIFO, for 5 values of ε evenly spaced from `ED_minrisk` down to `ED_cap` |
+| `PatientAware (eps=…)` | min cost s.t. E_D ≤ ε, for 5 values of ε evenly spaced from `ED_minrisk` down to `ED_cap` |
 
 Rows are labelled by the numeric ε (3 decimals). `eps_step` (1 = `ED_minrisk` … 5 = `ED_cap`) records the position of
 a level, so that levels can be averaged across instances; in the figures the steps are shown as 0, 25, 50, 75 and
-100% of the possible reduction.
+100% of the possible reduction. Baseline-MinRisk is the only baseline.
 
 ## Files
 
 | File | Content |
 |---|---|
-| `model.py` | Compact model (plan variable X[p,k]), FIFO, cost cap, E_D ≤ ε; HiGHS / Gurobi wrapper; plan checks; `solve_models` (Parts 2 and 3) |
+| `model.py` | Compact model (plan variable X[p,k]), cost cap, E_D ≤ ε; HiGHS / Gurobi wrapper; plan checks; `solve_models` (Parts 2 and 3, scan) |
 | `instances.py` | Network data (read from `CART_instance_30patients_cap4.xlsx`); Part 1 instances; Poisson arrivals with a day-by-day rate vector (Parts 2 and 3) |
 | `run_doe.py` | Part 1: full factorial (ND × demand × layout × urgent share, 10 replications) |
 | `run_part2.py` | Part 2: Latin hypercube sample over published ranges |
 | `run_part3.py` | Part 3: scenarios around the base case |
+| `run_scan.py` | Exploration scan: gap between `ED_minrisk` and `ED_cap` over demand × ND (C2, C3) |
 | `figures.py` | All figures (PNG 300 dpi and PDF, in `figures/`) |
 | `results_doe/` | Part 1 outputs (the 20 patient lists are in `results_doe/instances/`) |
 | `results_part2_pilot/` | Part 2 pilot (`run_part2.py --pilot 20`) |
+| `results_scan/` | Exploration scan (`scan.csv`, `summary.csv`, `checks.csv`, patient lists) |
 
 ## Setup
 
@@ -53,12 +54,9 @@ same command again resumes where it stopped.
 python run_doe.py --workers 4 --solver gurobi
 ```
 
-Re-solve, with no time limit, the Baseline-FIFO solves that stopped at the 120 s limit. This updates `all_runs.csv`,
-`checks.csv`, `all_plans.csv.gz`, the cache and the tables in `results_doe/`:
-
-```bash
-python run_doe.py --fix-timeouts --solver gurobi
-```
+Eight solves per instance: Baseline-MinRisk (2), `ED_cap` (1) and the 5 ε levels. Results made with an older
+version that still had Baseline-FIFO keep working: `--tables-only` rebuilds the outputs from the cache and drops those
+rows and checks.
 
 Other options: `--smoke` (2 instances), `--tables-only` (rebuild outputs from the cache), `--time-limit`, `--threads`.
 
@@ -86,11 +84,9 @@ Full run:
 python run_part2.py --n 500 --workers 4 --solver gurobi
 ```
 
-Baseline-FIFO is not built or solved in Part 2. Its model grows with the square of the number of patients, and in
-the first pilot it could not be solved within the memory limit. `--with-fifo` adds it back. Per instance: `ED_cap`
-first (set aside if infeasible), then Baseline-MinRisk and the 5 ε levels.
+Per instance: `ED_cap` first (set aside if infeasible), then Baseline-MinRisk and the 5 ε levels.
 
-Other options: `--with-fifo`, `--time-limit` (default 3600 s), `--stop-after-min`, `--max-mem-gb` (Linux),
+Other options: `--time-limit` (default 3600 s), `--stop-after-min`, `--max-mem-gb` (Linux),
 `--tables-only`.
 
 Outputs:
@@ -99,10 +95,9 @@ Outputs:
 - `run_time_per_model.csv`, `design.csv`, `checks.csv`, `all_plans.csv.gz`.
 
 **Instance size:** the number of patients is demand / 365 × arrival period, from about 30 to about 720 (median
-about 250). With Baseline-FIFO, the first 20 design points would need 13,000–348,000 FIFO constraints
-(`results_part2_pilot/sizes.csv`).
+about 250; `results_part2_pilot/sizes.csv` lists the first 20 design points.
 
-**Pilot without Baseline-FIFO** (`run_part2.py --pilot 20`, HiGHS, cloud machine, 10-minute rule; results in
+**Pilot** (`run_part2.py --pilot 20`, HiGHS, cloud machine, 10-minute rule; results in
 `results_part2_pilot/`):
 
 | Instance | Patients | Time | Peak memory |
@@ -123,8 +118,7 @@ about 250). With Baseline-FIFO, the first 20 design points would need 13,000–3
 - **Set aside:** 0 of 4.
 - **Checks:** all 200 PASS.
 
-`pilot2_log.txt` is this run's log. `pilot1_with_fifo_log.txt` is the earlier pilot with Baseline-FIFO, which stopped
-on LHS001 when HiGHS reached the 12 GB memory limit.
+`pilot_log.txt` is this run's log.
 
 ## Part 3 (scenarios)
 
@@ -140,8 +134,7 @@ Base case: ND 41, layout C3 (4, 4, 10), 30% urgent, 1,000 patients per year, Poi
 | Demand surge | the same 30-day arrival period, with the rate ×2.5 on days 11–20 |
 
 Each scenario is reported against its reference, so that only one thing changes. The demand surge is compared with
-"30-day arrivals, no surge"; every other scenario is compared with the base case. Baseline-FIFO is left out
-(`--with-fifo` adds it back).
+"30-day arrivals, no surge"; every other scenario is compared with the base case.
 
 ```bash
 python run_part3.py --count-only
@@ -161,6 +154,34 @@ Steady arrivals (about 220–260 patients) and the surge pair (about 80–145 pa
 surge replication whose `ED_cap` is infeasible (no schedule meets ND = 41) is set aside and left out of the means and
 of Figure 6; `instances.csv` lists the set-aside replications.
 
+## Exploration scan
+
+Where is the gap between the two ends of the ε range, `ED_minrisk − ED_cap`, large? No ε levels are solved.
+
+- **Fixed:** layouts C2 (4, 10, 10) and C3 (4, 4, 10); 30% urgent; collection days 1–10 (as in Part 1).
+- **Demand:** 1,000, 1,500, 2,000, 2,500 and 3,000 per year, so 27, 41, 55, 68 and 82 patients (demand / 365 × 10,
+  rounded).
+- **ND:** 36, 41, 46, 52, 57 and 63 days.
+- **Replications:** 3 per combination, generated as in Part 1 (seed 1000 · N + r). 180 instances in total.
+- **Per instance:** `ED_cap` first (3,600 s limit). If it is infeasible, the instance is recorded as infeasible and
+  the rest is skipped; otherwise Baseline-MinRisk (two solves).
+
+```bash
+python run_scan.py --workers 4
+```
+
+```bash
+python figures.py --only S
+```
+
+Outputs in `results_scan/`:
+- `scan.csv`: one row per instance — layout, demand, ND, replication, patients, status, `ED_minrisk`, `ED_cap`,
+  gap (patients and % of `ED_minrisk`), `ED_cap` and `ED_minrisk` as % of patients, facility loads, solve times.
+- `summary.csv`: mean gap per layout × demand × ND, and the number of infeasible replications.
+- `checks.csv`.
+
+**Results:** the scan is running; its results will be added here.
+
 ## Figures
 
 After the runs:
@@ -179,6 +200,7 @@ python figures.py
 | 6 Scenarios: reduction in E_D vs Baseline-MinRisk, PatientAware at the 50% level and at the strictest ε | Part 3 |
 | A1 Main result vs number of instances | Part 2 |
 | A2 Solve time vs number of patients | Part 2 |
+| S Gap between the ends of the ε range (heatmap per layout) | Scan |
 
 A figure whose results do not exist yet is skipped. `--only 1 2` makes some figures only; `--part1`, `--part2`,
-`--part3` and `--out` choose the folders.
+`--part3`, `--scan` and `--out` choose the folders.
