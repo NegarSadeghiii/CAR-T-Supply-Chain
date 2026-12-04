@@ -176,7 +176,25 @@ Outputs in `results_scan90/`:
   replications, solve times.
 - `checks.csv`.
 
-**Results:** the run is in progress; the results will be added here.
+**Results** (HiGHS, 3 workers, cloud machine): 4 min 14 s wall time (646 s of instance time), peak memory 1.15 GB.
+6 of 30 instances solved to optimality; 24 infeasible. All 84 plan checks PASS; the 24 LOGGED are the infeasible
+`ED_cap` solves. Means over the replications; × = all 3 replications infeasible.
+
+| Layout | Demand | Patients | Infeasible | `ED_minrisk` | `ED_cap` | Gap (patients) | Gap (%) | `ED_cap` solve (s) | Baseline-MinRisk solve (s) |
+|---|---|---|---|---|---|---|---|---|---|
+| C3 (4, 4, 10) | 1,000 | 255 | 0 of 3 | 44.38 | 41.99 | 2.39 | 5.4% | 5.4 | 23.8 |
+| | 1,500 | 391 | 3 of 3 | × | × | × | × | 8.8 | – |
+| | 2,000 | 503 | 3 of 3 | × | × | × | × | 12.1 | – |
+| | 2,500 | 623 | 3 of 3 | × | × | × | × | 15.9 | – |
+| | 3,000 | 761 | 3 of 3 | × | × | × | × | 21.5 | – |
+| (4, 2, 10) | 1,000 | 255 | 0 of 3 | 52.08 | 50.01 | 2.07 | 4.0% | 4.8 | 25.0 |
+| | 1,500 | 391 | 3 of 3 | × | × | × | × | 8.8 | – |
+| | 2,000 | 503 | 3 of 3 | × | × | × | × | 12.0 | – |
+| | 2,500 | 623 | 3 of 3 | × | × | × | × | 16.0 | – |
+| | 3,000 | 761 | 3 of 3 | × | × | × | × | 20.8 | – |
+
+The overall load (patients per day × 7 ÷ total lines) is 1.10 (C3) and 1.24 ((4, 2, 10)) at 1,000 per year, and 1.7 or
+more from 1,500 per year.
 
 ## Figures
 
