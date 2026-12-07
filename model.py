@@ -1,4 +1,4 @@
-"""Compact CAR-T scheduling model, epsilon-constraint version (as in CART_epsilon.py, branch epsilon-constraint).
+"""Compact CAR-T scheduling model, epsilon-constraint version.
 
 Variable X[p, k] = 1 if patient p uses plan k = (m, j1, j2, t): facility m, outbound mode j1, return mode j2,
 manufacturing start day t. Precomputed for every admissible plan (t >= arrival, TRT <= ND, delivery <= NT):
@@ -6,8 +6,9 @@ manufacturing start day t. Precomputed for every admissible plan (t >= arrival, 
     cost = CVM + TT1*U1 + TT2*U2 + HC*wait,  riskD / riskU = pi[g_p, delivery - a_p, D / U]
     (enumerate_plans(d, holding=False) drops HC*wait: cost = manufacturing + transport, for every model built on it)
 Constraints: one plan per patient (C9); time-indexed capacity (C10).
-Every model minimises total cost (cost only, no weights); E_D = sum riskD*X is either free, used as a tie-break,
-or limited from above (E_D <= epsilon). E_U = sum riskU*X is reported, never optimised.
+Objectives obj_cost and obj_ED; a script may add more (run_scan90.py adds obj_wait = total waiting days) and
+select any of them by name in solve(). Side constraints: cost <= cost cap; E_D = sum riskD*X <= epsilon.
+E_U = sum riskU*X is reported, never optimised.
 """
 import itertools
 import math
@@ -18,11 +19,10 @@ import pandas as pd
 import pyomo.environ as pyo
 
 EPS_TOL = 1e-7          # numerical slack on E_D <= epsilon (the endpoints equal E_D values of existing plans)
-TIE_TOL = 1e-6          # Baseline-MinRisk stage (b): cost <= C* * (1 + TIE_TOL)
-N_EPS = 5               # PatientAware levels from ED_minrisk down to ED_cap
+TIE_TOL = 1e-6          # second steps: cost <= C* * (1 + TIE_TOL)
 
 
-# Optional instance features (Part 3), all absent in Parts 1 and 2:
+# Optional instance features (not used by run_scan90.py):
 #   d["FCAP_DAY"][(m, t)]  lines of facility m on day t (line outage); otherwise d["FCAP"][m]
 #   d["DELAY1"][(c, m)], d["DELAY2"][(m, h)]  extra days on the outbound / return route; they lengthen the
 #   transport time only, the leg price stays U x the original days
@@ -195,92 +195,3 @@ def plan_metrics(tab):
             "mean wait urgent": u.W.mean() if len(u) else np.nan, "max wait urgent": u.W.max() if len(u) else np.nan,
             "mean wait regular": r.W.mean() if len(r) else np.nan, "max wait regular": r.W.max() if len(r) else np.nan,
             "non-nearest assignments": int((tab.facility != tab.nearest).sum()), "max TRT": int(tab.TRT.max())}
-
-
-# ----------------------------------------------------------------------------------------------------------------
-# All models of one instance, ED_cap first (Parts 2 and 3)
-# ----------------------------------------------------------------------------------------------------------------
-pa_label = lambda eps: f"PatientAware (eps={eps:.3f})"
-
-
-def solve_models(d, plans, solver, time_limit, threads, log=None):
-    """ED_cap (diagnostic) first; if it has no solution the instance is set aside. Otherwise Baseline-MinRisk
-    (two solves) and PatientAware at N_EPS values of eps from ED_minrisk down to ED_cap.
-    Returns dict(rows, checks, plans, set_aside, reason). Row and check fields match Part 1 (run_doe.py)."""
-    log = log or (lambda *a: None)
-    rows, checks, plan_frames = [], [], []
-
-    def chk(model, check, ok, note=""):
-        checks.append(dict(model=model, check=check, result=ok if isinstance(ok, str) else ("PASS" if ok else "FAIL"),
-                           note=note))
-
-    def record(model, s, mdl, eps=None, eps_step=np.nan, extra=None):
-        row = dict(model=model, eps=eps if eps is not None else np.nan, eps_step=eps_step, status=s["status"],
-                   objective=s["objective"], best_bound=s["best_bound"], mip_gap=s["mip_gap"], solve_s=s["solve_s"],
-                   **(extra or {}))
-        chk(model, "solve optimal or logged", True if s["status"] == "optimal"
-            else f"LOGGED ({s['status']}, gap {s['mip_gap']:.2e})" if s["has_solution"] else f"LOGGED ({s['status']})")
-        if s["has_solution"]:
-            tab = plan_table(d, plans, mdl)
-            row.update(plan_metrics(tab))
-            for c, ok in check_plan(d, plans, tab, mdl, eps=eps).items():
-                chk(model, c, ok)
-            plan_frames.append(tab.assign(model=model))
-        rows.append(row)
-        log(f"    {model:<28s} {s['status']:<22s} {s['solve_s']:8.1f}s" + (f"  E_D {row['E_D']:.4f}  cost {row['cost']:,.0f}"
-                                                                         if s["has_solution"] else ""))
-        return row
-
-    def done(set_aside, reason=""):
-        for row in rows:
-            row["ED_minrisk"], row["ED_cap"] = ED["minrisk"], ED["cap"]
-        return dict(rows=rows, checks=checks, plans=pd.concat(plan_frames, ignore_index=True) if plan_frames else pd.DataFrame(),
-                    set_aside=set_aside, reason=reason)
-
-    ED = {"minrisk": np.nan, "cap": np.nan}
-    if len(d["P"]) == 0:
-        return done(True, "no patients")
-    if len({k[0] for k in plans}) < len(d["P"]):
-        return done(True, "a patient has no admissible plan within ND")
-    mdl = build_model(d, plans)
-    opt = new_solver(solver, time_limit, threads)
-    r_cap = record("ED_cap (diagnostic)", solve(opt, mdl, "ED"), mdl)
-    if "E_D" not in r_cap:
-        return done(True, f"ED_cap: {r_cap['status']}")
-    ED["cap"] = r_cap["E_D"]
-
-    sa = solve(opt, mdl, "cost")
-    if sa["has_solution"]:
-        C_star = sa["objective"]
-        sb = solve(opt, mdl, "ED", cost_cap=C_star * (1 + TIE_TOL))
-        s_min = dict(sb, solve_s=sa["solve_s"] + sb["solve_s"],
-                     status=sb["status"] if sa["status"] == "optimal" else f"stage a {sa['status']}; stage b {sb['status']}")
-    else:
-        C_star, s_min = np.nan, sa
-    r_min = record("Baseline-MinRisk", s_min, mdl, extra={"C* (stage a)": C_star, "stage a gap": sa["mip_gap"]})
-    ED["minrisk"] = r_min.get("E_D", np.nan)
-
-    pa_rows = []
-    if np.isfinite(ED["minrisk"]):
-        for step in range(1, N_EPS + 1):
-            eps = ED["minrisk"] - (step - 1) / (N_EPS - 1) * (ED["minrisk"] - ED["cap"])
-            pa_rows.append(record(pa_label(eps), solve(opt, mdl, "cost", eps=eps), mdl, eps=eps, eps_step=step))
-    for row in pa_rows:
-        if "cost" in row and "cost" in r_min:
-            extra, red = row["cost"] - r_min["cost"], r_min["E_D"] - row["E_D"]
-            row.update({"extra cost vs MinRisk (USD)": extra, "extra cost vs MinRisk (%)": 100 * extra / r_min["cost"],
-                        "E_D reduction vs MinRisk": red,
-                        "E_D reduction vs MinRisk (%)": 100 * red / r_min["E_D"] if r_min["E_D"] > 0 else np.nan,
-                        "cost per protected patient (USD)": extra / red if red > 1e-9 else np.nan})
-    if pa_rows and "cost" in pa_rows[0] and "cost" in r_min:
-        chk(pa_rows[0]["model"], "PatientAware at eps=ED_minrisk has the cost of Baseline-MinRisk (limit inactive)",
-            abs(pa_rows[0]["cost"] - r_min["cost"]) <= 1e-6 * max(1.0, r_min["cost"]),
-            f"{pa_rows[0]['cost']:,.2f} vs {r_min['cost']:,.2f}")
-    solved = [r_ for r_ in pa_rows if "cost" in r_]
-    if len(solved) >= 2:
-        chk("PatientAware", "along the eps levels E_D falls (does not rise)",
-            all(b["E_D"] <= a["E_D"] + 1e-6 for a, b in zip(solved, solved[1:])), " > ".join(f"{x['E_D']:.4f}" for x in solved))
-        chk("PatientAware", "along the eps levels cost rises (does not fall)",
-            all(b["cost"] >= a["cost"] - 1e-6 * max(1.0, a["cost"]) for a, b in zip(solved, solved[1:])),
-            " < ".join(f"{x['cost']:,.0f}" for x in solved))
-    return done(False)
