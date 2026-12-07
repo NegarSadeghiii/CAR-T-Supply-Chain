@@ -4,6 +4,7 @@ Variable X[p, k] = 1 if patient p uses plan k = (m, j1, j2, t): facility m, outb
 manufacturing start day t. Precomputed for every admissible plan (t >= arrival, TRT <= ND, delivery <= NT):
     arrival = a_p + T_LS + TT1,  wait = t - arrival,  delivery = t + T_MFE + T_QC + TT2
     cost = CVM + TT1*U1 + TT2*U2 + HC*wait,  riskD / riskU = pi[g_p, delivery - a_p, D / U]
+    (enumerate_plans(d, holding=False) drops HC*wait: cost = manufacturing + transport, for every model built on it)
 Constraints: one plan per patient (C9); time-indexed capacity (C10).
 Every model minimises total cost (cost only, no weights); E_D = sum riskD*X is either free, used as a tie-break,
 or limited from above (E_D <= epsilon). E_U = sum riskU*X is reported, never optimised.
@@ -35,8 +36,10 @@ def leg_days(d, c, m, h, j1, j2):
             d["TT2"][m, h, j2] + d.get("DELAY2", {}).get((m, h), 0))
 
 
-def enumerate_plans(d):
+def enumerate_plans(d, holding=True):
+    """holding=False removes the holding cost HC*wait from every plan cost (manufacturing + transport only)."""
     plans = {}
+    hc = d["HC"] if holding else 0.0
     for p in d["P"]:
         c, h, a, g = d["SITE"][p], d["HOSP"][p], d["A"][p], d["G"][p]
         for m, j1, j2 in itertools.product(d["M"], d["J"], d["J"]):
@@ -50,7 +53,7 @@ def enumerate_plans(d):
                 wait = t - arrival
                 plans[p, m, j1, j2, t] = dict(
                     arrival=arrival, wait=wait, delivery=delivery, TRT=delivery - a,
-                    cost=d["CVM"][m] + price + d["HC"] * wait,
+                    cost=d["CVM"][m] + price + hc * wait,
                     riskD=d["PI"][g, delivery - a, "D"], riskU=d["PI"][g, delivery - a, "U"])
     return plans
 

@@ -17,10 +17,17 @@ Baseline-Earliest (--earliest): demand 1,000 per year only, both layouts, the sa
   E_D of the resulting plan is ED_earliest. ED_cap and Baseline-MinRisk are solved again on the same model, so the
   three values come from one instance. Results in results_scan90/earliest/.
 
+No holding cost (--no-holding): the same 6 instances as Baseline-Earliest, with the holding cost HC*wait removed from
+  every plan cost (cost = manufacturing + transport) for every model of the run:
+  ED_cap; Baseline-Earliest (a) min cost -> C*, (b) min sum_p W_p s.t. cost <= C*(1 + 1e-6) -> ED_earliest;
+  PatientAware min cost s.t. E_D <= eps at eps = ED_earliest - f (ED_earliest - ED_cap), f = 0, 25, 50, 75, 100%
+  (0% = ED_earliest, 100% = ED_cap). Results in results_scan90/no_holding/.
+
 Usage
   python run_scan90.py --workers 3                 # results in results_scan90/ (caching and resume)
   python run_scan90.py --tables-only               # rebuild the tables from the cache
   python run_scan90.py --earliest --workers 3      # Baseline-Earliest, results in results_scan90/earliest/
+  python run_scan90.py --no-holding --workers 3    # no holding cost, results in results_scan90/no_holding/
 """
 import argparse
 import pickle
@@ -49,6 +56,7 @@ KEYS = [(layout, demand, r) for layout in LAYOUTS for demand in DEMANDS for r in
 name_of = lambda k: f"{k[0]}_D{k[1]}_r{k[2]:02d}"
 EARLIEST_DEMAND = 1000
 EARLIEST_KEYS = [(layout, EARLIEST_DEMAND, r) for layout in LAYOUTS for r in REPS]
+LEVELS = [0, 25, 50, 75, 100]            # PatientAware without holding cost: % of ED_earliest - ED_cap removed
 
 
 def scan90_job(job):
@@ -290,6 +298,154 @@ def earliest_tables(out_dir):
           f"peak memory {S.peak_memory_GB.max():.2f} GB")
 
 
+# ----------------------------------------------------------------------------------------------------------------
+# No holding cost: ED_cap, Baseline-Earliest, PatientAware from ED_earliest to ED_cap
+# ----------------------------------------------------------------------------------------------------------------
+def noholding_job(job):
+    key, out_dir, solver, time_limit, threads = job
+    layout, demand, r = key
+    t0 = time.time()
+    lines = LAYOUTS[layout]
+    seed = SEED0 + demand + r
+    pat = I.generate_poisson(ARRIVAL_DAYS, I.daily_rates(ARRIVAL_DAYS, demand), URGENT_SHARE, seed)
+    d = I.make_data_continuous(pat, ND, lines)
+    plans = M.enumerate_plans(d, holding=False)
+    N = len(pat)
+    row = {"instance": name_of(key), "layout": layout, "lines": str(lines), "demand": demand, "rep": r, "seed": seed,
+           "N": N, "n_urgent": int((pat["class"] == "U").sum()), "NT": d["NT"], "n_plans": len(plans),
+           "holding cost in objective": False}
+    levels, checks = [], []
+
+    def chk(model, name, ok, note=""):
+        checks.append(dict(instance=name_of(key), model=model, check=name,
+                           result=ok if isinstance(ok, str) else ("PASS" if ok else "FAIL"), note=note))
+
+    def evaluate(label, s, mdl, eps=None):
+        chk(label, "solve optimal or logged", True if s["status"] == "optimal"
+            else f"LOGGED ({s['status']}, gap {s['mip_gap']:.2e})" if s["has_solution"] else f"LOGGED ({s['status']})")
+        if not s["has_solution"]:
+            return None
+        tab = M.plan_table(d, plans, mdl)
+        for c, ok in M.check_plan(d, plans, tab, mdl, eps=eps).items():
+            chk(label, c, ok)
+        chk(label, "plan cost = manufacturing + transport (no holding cost)",
+            abs(tab.cost.sum() - sum(d["CVM"][m] + d["TT1"][c, m, j1] * d["U1"][c, m, j1] + d["TT2"][m, h, j2] * d["U2"][m, h, j2]
+                                     for c, m, h, j1, j2 in zip(tab.site, tab.facility, tab.hospital, tab.j1, tab.j2)))
+            <= 1e-6 * max(1.0, tab.cost.sum()))
+        return dict(M.plan_metrics(tab), **{"total waiting days": int(tab.W.sum())})
+
+    def stats(label, s):
+        row.update({f"{label} status": s["status"], f"{label} solve (s)": s["solve_s"], f"{label} MIP gap": s["mip_gap"]})
+
+    if len({k[0] for k in plans}) < N:
+        row.update(status="infeasible", note="a patient has no admissible plan within ND")
+    else:
+        mdl = M.build_model(d, plans)
+        mdl.obj_wait = pyo.Objective(expr=sum(plans[k]["wait"] * mdl.X[k] for k in plans), sense=pyo.minimize)
+        mdl.obj_wait.deactivate()
+        opt = M.new_solver(solver, time_limit, threads)
+        s = M.solve(opt, mdl, "ED")
+        stats("ED_cap", s)
+        m_cap = evaluate("ED_cap", s, mdl)
+        sa = M.solve(opt, mdl, "cost") if m_cap is not None else None
+        m_e = None
+        if m_cap is not None:
+            row["ED_cap"] = m_cap["E_D"]
+            stats("Earliest stage a (min cost)", sa)
+            chk("Baseline-Earliest stage a", "solve optimal or logged", True if sa["status"] == "optimal"
+                else f"LOGGED ({sa['status']})")
+        if sa is not None and sa["has_solution"]:
+            C_star = sa["objective"]
+            cap = C_star * (1 + M.TIE_TOL)
+            row["C*"] = C_star
+            sb = M.solve(opt, mdl, "wait", cost_cap=cap)
+            stats("Earliest stage b (min waiting)", sb)
+            m_e = evaluate("Baseline-Earliest", sb, mdl)
+        if m_e is not None:
+            row.update({"ED_earliest": m_e["E_D"], "cost, Baseline-Earliest": m_e["cost"],
+                        "total waiting days, Baseline-Earliest": m_e["total waiting days"],
+                        "mean wait urgent, Baseline-Earliest": m_e["mean wait urgent"],
+                        "mean wait regular, Baseline-Earliest": m_e["mean wait regular"]})
+            chk("Baseline-Earliest", "stage (b) keeps the minimum cost (within 1e-6 relative)", m_e["cost"] <= cap + 1e-6,
+                f"{m_e['cost']:,.2f} vs C* {C_star:,.2f}")
+            chk("Baseline-Earliest", "ED_cap <= ED_earliest", row["ED_cap"] <= m_e["E_D"] + 1e-6)
+            gap = m_e["E_D"] - row["ED_cap"]
+            for i, f in enumerate(LEVELS, 1):
+                eps = m_e["E_D"] - f / 100 * gap
+                label = f"PatientAware {f}%"
+                s = M.solve(opt, mdl, "cost", eps=eps)
+                m = evaluate(label, s, mdl, eps=eps)
+                lv = {"instance": name_of(key), "layout": layout, "rep": r, "level (% of gap)": f, "eps_step": i, "eps": eps,
+                      "status": s["status"], "solve (s)": s["solve_s"], "MIP gap": s["mip_gap"]}
+                if m is not None:
+                    inc = m["cost"] - m_e["cost"]
+                    lv.update({"E_D": m["E_D"], "cost": m["cost"], "cost increase vs Baseline-Earliest": inc,
+                               "cost increase vs Baseline-Earliest (%)": 100 * inc / m_e["cost"],
+                               "mean wait urgent": m["mean wait urgent"], "mean wait regular": m["mean wait regular"],
+                               "total waiting days": m["total waiting days"]})
+                levels.append(lv)
+            ok_lv = [x for x in levels if "cost" in x]
+            if ok_lv and ok_lv[0]["level (% of gap)"] == 0:
+                chk("PatientAware 0%", "cost at eps = ED_earliest equals C* (limit inactive)",
+                    abs(ok_lv[0]["cost"] - C_star) <= 1e-6 * max(1.0, C_star), f"{ok_lv[0]['cost']:,.2f} vs {C_star:,.2f}")
+            if len(ok_lv) >= 2:
+                chk("PatientAware", "along the eps levels E_D falls (does not rise)",
+                    all(b["E_D"] <= a["E_D"] + 1e-6 for a, b in zip(ok_lv, ok_lv[1:])))
+                chk("PatientAware", "along the eps levels cost rises (does not fall)",
+                    all(b["cost"] >= a["cost"] - 1e-6 * max(1.0, a["cost"]) for a, b in zip(ok_lv, ok_lv[1:])))
+        statuses = [v for k, v in row.items() if k.endswith(" status")] + [x["status"] for x in levels]
+        row["status"] = ("infeasible" if m_cap is None and row.get("ED_cap status") == "infeasible"
+                         else "optimal" if statuses and all(v == "optimal" for v in statuses) and len(levels) == len(LEVELS)
+                         else "not optimal (see the solve statuses)")
+    e, c_ = row.get("ED_earliest", np.nan), row.get("ED_cap", np.nan)
+    row.update({"gap (patients)": e - c_, "gap (% of ED_earliest)": 100 * (e - c_) / e if np.isfinite(e) and e > 0 else np.nan,
+                "seconds": time.time() - t0, "peak_memory_GB": peak_memory_gb()})
+    cache = Path(out_dir) / "_cache" / f"{name_of(key)}.pkl"
+    with open(cache.with_suffix(".tmp"), "wb") as fh:
+        pickle.dump(dict(row=row, levels=levels, checks=checks), fh)
+    cache.with_suffix(".tmp").replace(cache)
+
+
+def noholding_tables(out_dir):
+    rows, levels, checks = [], [], []
+    for k in EARLIEST_KEYS:
+        c = out_dir / "_cache" / f"{name_of(k)}.pkl"
+        if c.exists():
+            with open(c, "rb") as fh:
+                res = pickle.load(fh)
+            rows.append(res["row"])
+            levels += res["levels"]
+            checks += res["checks"]
+    S = pd.DataFrame(rows)
+    if S.empty:
+        print("no finished instances")
+        return
+    solves = ["ED_cap", "Earliest stage a (min cost)", "Earliest stage b (min waiting)"]
+    cols = (["instance", "layout", "lines", "demand", "rep", "seed", "N", "n_urgent", "status", "ED_cap", "ED_earliest",
+             "gap (patients)", "gap (% of ED_earliest)", "C*", "cost, Baseline-Earliest", "total waiting days, Baseline-Earliest",
+             "mean wait urgent, Baseline-Earliest", "mean wait regular, Baseline-Earliest"]
+            + [f"{s} {x}" for s in solves for x in ("status", "solve (s)", "MIP gap")])
+    S = S.reindex(columns=cols + [c for c in S.columns if c not in cols])
+    S.to_csv(out_dir / "replications.csv", index=False)
+    L = pd.DataFrame(levels)
+    L.to_csv(out_dir / "patientaware.csv", index=False)
+    CHK = pd.DataFrame(checks, columns=["instance", "model", "check", "result", "note"])
+    CHK.to_csv(out_dir / "checks.csv", index=False)
+    pd.set_option("display.width", 250, "display.max_columns", 60)
+    print(f"\n{len(S)} of {len(EARLIEST_KEYS)} instances -> {out_dir}; status {S.status.value_counts().to_dict()}")
+    print(S.set_index("instance")[cols[6:]].T.to_string(float_format=lambda x: f"{x:,.4g}"))
+    if len(L):
+        print(L.drop(columns=["layout", "rep"]).to_string(index=False, float_format=lambda x: f"{x:,.4g}"))
+    res_type = CHK.result.where(~CHK.result.str.startswith("LOGGED"), "LOGGED")
+    print(f"\nchecks: {int((res_type == 'PASS').sum())} PASS, {int((res_type == 'FAIL').sum())} FAIL, "
+          f"{int((res_type == 'LOGGED').sum())} LOGGED")
+    bad = CHK[CHK.result != "PASS"]
+    if len(bad):
+        print(bad.to_string(index=False))
+    print(f"run time: sum over instances {S.seconds.sum():,.0f} s; slowest {S.seconds.max():,.0f} s; "
+          f"peak memory {S.peak_memory_GB.max():.2f} GB")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--solver", choices=["highs", "gurobi"], default="highs")
@@ -299,12 +455,21 @@ def main():
     ap.add_argument("--max-mem-gb", type=float, help="memory cap per instance process (Linux only)")
     ap.add_argument("--tables-only", action="store_true")
     ap.add_argument("--earliest", action="store_true", help="Baseline-Earliest at 1,000 per year (results_scan90/earliest/)")
-    ap.add_argument("--out", help="output folder (default results_scan90/, or results_scan90/earliest/ with --earliest)")
+    ap.add_argument("--no-holding", action="store_true",
+                    help="no holding cost: ED_cap, Baseline-Earliest, PatientAware at 1,000 per year (results_scan90/no_holding/)")
+    ap.add_argument("--out", help="output folder (default results_scan90/, results_scan90/earliest/ or results_scan90/no_holding/)")
     args = ap.parse_args()
-    out_dir = Path(args.out) if args.out else (OUT_DIR / "earliest" if args.earliest else OUT_DIR)
-    job_fn, keys, tab_fn, what = ((earliest_job, EARLIEST_KEYS, earliest_tables,
-                                   "ED_cap + Baseline-MinRisk + Baseline-Earliest") if args.earliest
-                                  else (scan90_job, KEYS, tables, "ED_cap + Baseline-MinRisk"))
+    if args.earliest and args.no_holding:
+        ap.error("choose --earliest or --no-holding")
+    if args.no_holding:
+        sub, job_fn, keys, tab_fn = "no_holding", noholding_job, EARLIEST_KEYS, noholding_tables
+        what = "no holding cost: ED_cap + Baseline-Earliest + PatientAware x 5"
+    elif args.earliest:
+        sub, job_fn, keys, tab_fn = "earliest", earliest_job, EARLIEST_KEYS, earliest_tables
+        what = "ED_cap + Baseline-MinRisk + Baseline-Earliest"
+    else:
+        sub, job_fn, keys, tab_fn, what = "", scan90_job, KEYS, tables, "ED_cap + Baseline-MinRisk"
+    out_dir = Path(args.out) if args.out else OUT_DIR / sub
     (out_dir / "_cache").mkdir(parents=True, exist_ok=True)
     if not args.tables_only:
         threads = args.threads if args.threads is not None else (0 if args.workers == 1 else 1)
