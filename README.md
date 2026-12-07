@@ -25,7 +25,7 @@ a level, so that levels can be averaged across instances; in the figures the ste
 | `run_doe.py` | Part 1: full factorial (ND × demand × layout × urgent share, 10 replications) |
 | `run_part2.py` | Part 2: Latin hypercube sample over published ranges |
 | `run_part3.py` | Part 3: scenarios around the base case |
-| `run_scan90.py` | Scan with 90-day arrivals: `ED_cap` and Baseline-MinRisk for C3 and (4, 2, 10), demand 1,000–3,000; `--earliest` adds Baseline-Earliest at 1,000 per year; `--no-holding` removes the holding cost |
+| `run_scan90.py` | Scan with 90-day arrivals: `ED_cap` and Baseline-MinRisk for C3 and (4, 2, 10), demand 1,000–3,000; `--earliest` adds Baseline-Earliest at 1,000 per year; `--no-holding` removes the holding cost; `--no-holding --tradeoffs` adds the trade-off runs and figures |
 | `figures.py` | All figures (PNG 300 dpi and PDF, in `figures/`) |
 | `results_doe/` | Part 1 outputs (the 20 patient lists are in `results_doe/instances/`) |
 | `results_part2_pilot/` | Part 2 pilot (`run_part2.py --pilot 20`) |
@@ -304,6 +304,95 @@ PatientAware:
 
 Costs and increases in USD; waits in days. The MIP gap of every solve is in the CSV files (all 0 up to 5.4e-15).
 At several levels E_D is below ε: the cheapest plan within the limit has a lower E_D than the limit.
+
+### Trade-offs without holding cost (1,000 per year)
+
+Holding cost removed in every model; 90-day arrivals, 1,000 per year, ND 52, 30% urgent; replications 1–3 with the
+seeds above (900,000 + 1,000 + replication).
+- **A. Cost and turnaround (C3):** PatientAware (min cost s.t. E_D ≤ ε) at ε = `ED_earliest` − k, k = 0, 1, 2, …
+  while ε ≥ `ED_cap` (k up to 11, 11 and 8 in replications 1–3). Cost increase over Baseline-Earliest. Turnaround
+  time = delivery day − collection day (the patient's arrival day in the 90-day arrival process, = TRT), mean and SD
+  across patients. Delivery day − arrival day at the facility is also in the CSV files.
+- **B. Capacity:** the lines of C3 scaled in proportion to 14, 16, …, 30 total lines, rounded by largest remainder
+  (ties go to the facility listed first: Philadelphia, Houston, Los Angeles). ED_cap and Baseline-Earliest per level
+  and replication; an infeasible `ED_cap` marks the replication infeasible.
+- **Figures** (`figures/`): T1 cost increase vs patients saved (k); T2 turnaround vs k for all, urgent and regular
+  patients, Baseline-Earliest as dashed lines; T3 total lines vs patients lost (`ED_earliest` and `ED_cap`). Mean ±
+  SE across replications, replications as dots; k runs to 8, the largest k reached in every replication. At 14 lines
+  only one replication is feasible, so its point is that replication alone.
+
+```bash
+python run_scan90.py --no-holding --tradeoffs --workers 4
+```
+
+Outputs in `results_scan90/tradeoffs/`: `patientaware_k.csv` (A, per replication × k), `baseline_earliest.csv`
+(A reference, per replication), `capacity.csv` (B, per level × replication), `capacity_summary.csv` (B, per level),
+`checks.csv`, `figures/` (PNG 300 dpi and PDF).
+
+**Results** (HiGHS, 4 workers, cloud machine): 49 min 26 s wall time (7,489 s of solve-process time), peak memory
+1.83 GB. All solves optimal (MIP gap 0 up to 1.9e-15) except the 2 infeasible `ED_cap` solves at 14 lines;
+648 checks PASS, 0 FAIL, 2 LOGGED (those 2). The two slowest solves are PatientAware k = 5 and k = 6 of replication 1
+(1,847 s and 2,373 s); every other solve took under 210 s. The 18-line results equal those of the no-holding run above.
+
+B. Capacity (means over the feasible replications; solve time is the maximum over replications):
+
+| Total lines | Layout | Infeasible | Load | `ED_cap` | `ED_earliest` | Solve (s): `ED_cap` / (a) / (b) | MIP gap (max) |
+|---|---|---|---|---|---|---|---|
+| 14 | (3, 3, 8) | 2 of 3 | 1.41 | 58.26 | 65.36 | 6.9 / 11.5 / 14.3 | 0 |
+| 16 | (4, 3, 9) | 0 of 3 | 1.24 | 50.01 | 56.52 | 6.1 / 60.1 / 28.9 | 4e-16 |
+| 18 | (4, 4, 10) | 0 of 3 | 1.10 | 41.99 | 52.77 | 7.0 / 22.0 / 21.0 | 0 |
+| 20 | (5, 4, 11) | 0 of 3 | 0.99 | 37.38 | 52.83 | 6.8 / 79.1 / 17.5 | 0 |
+| 22 | (5, 5, 12) | 0 of 3 | 0.90 | 36.28 | 49.67 | 6.2 / 19.5 / 15.6 | 0 |
+| 24 | (6, 5, 13) | 0 of 3 | 0.83 | 35.66 | 47.65 | 6.1 / 7.7 / 15.8 | 0 |
+| 26 | (6, 6, 14) | 0 of 3 | 0.76 | 35.44 | 47.05 | 6.4 / 28.1 / 14.8 | 0 |
+| 28 | (6, 6, 16) | 0 of 3 | 0.71 | 35.38 | 47.37 | 6.0 / 9.8 / 14.0 | 0 |
+| 30 | (7, 7, 16) | 0 of 3 | 0.66 | 35.23 | 48.63 | 5.8 / 9.5 / 15.3 | 2e-15 |
+
+A. Baseline-Earliest on C3 (turnaround in days, mean ± SD across patients):
+
+| Rep | `ED_cap` | `ED_earliest` | Cost | Turnaround, all | Urgent | Regular |
+|---|---|---|---|---|---|---|
+| 1 | 41.851 | 53.808 | 3,351,218 | 26.91 ± 12.73 | 26.77 ± 13.33 | 26.97 ± 12.51 |
+| 2 | 39.206 | 50.997 | 3,107,488 | 27.10 ± 12.65 | 27.81 ± 12.90 | 26.79 ± 12.56 |
+| 3 | 44.924 | 53.512 | 3,441,326 | 25.95 ± 11.03 | 27.49 ± 11.76 | 25.29 ± 10.67 |
+
+A. PatientAware on C3 (cost in USD; turnaround in days, mean ± SD across patients; MIP gap ≤ 1.5e-16 in every solve):
+
+| Rep | k | ε | E_D | Cost | Increase vs Earliest | Turnaround, all | Urgent | Regular | Solve (s) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 0 | 53.808 | 53.724 | 3,351,218 | 0 (0.00%) | 28.02 ± 12.17 | 21.96 ± 8.53 | 30.61 ± 12.59 | 16.1 |
+| 1 | 1 | 52.808 | 52.803 | 3,351,218 | 0 (0.00%) | 27.63 ± 12.66 | 21.37 ± 8.87 | 30.31 ± 13.10 | 16.4 |
+| 1 | 2 | 51.808 | 51.807 | 3,351,218 | 0 (0.00%) | 27.17 ± 12.68 | 20.73 ± 8.58 | 29.93 ± 13.16 | 32.6 |
+| 1 | 3 | 50.808 | 50.805 | 3,354,156 | 2,938 (0.09%) | 26.69 ± 12.62 | 19.90 ± 7.09 | 29.60 ± 13.35 | 69.3 |
+| 1 | 4 | 49.808 | 49.558 | 3,360,474 | 9,256 (0.28%) | 26.14 ± 11.97 | 18.86 ± 4.80 | 29.26 ± 12.76 | 184.5 |
+| 1 | 5 | 48.808 | 48.808 | 3,365,518 | 14,300 (0.43%) | 25.73 ± 11.67 | 18.60 ± 4.41 | 28.78 ± 12.46 | 1846.7 |
+| 1 | 6 | 47.808 | 47.807 | 3,372,564 | 21,346 (0.64%) | 25.15 ± 11.20 | 18.23 ± 2.89 | 28.12 ± 12.10 | 2372.6 |
+| 1 | 7 | 46.808 | 46.800 | 3,379,428 | 28,210 (0.84%) | 24.52 ± 10.79 | 18.05 ± 1.59 | 27.29 ± 11.82 | 97.3 |
+| 1 | 8 | 45.808 | 45.787 | 3,387,852 | 36,634 (1.09%) | 23.85 ± 9.88 | 18.05 ± 1.59 | 26.34 ± 10.86 | 28.1 |
+| 1 | 9 | 44.808 | 44.808 | 3,400,488 | 49,270 (1.47%) | 23.22 ± 9.10 | 18.01 ± 1.42 | 25.45 ± 10.04 | 115.5 |
+| 1 | 10 | 43.808 | 43.808 | 3,427,566 | 76,348 (2.28%) | 22.58 ± 7.84 | 17.99 ± 1.38 | 24.55 ± 8.62 | 45.7 |
+| 1 | 11 | 42.808 | 42.808 | 3,479,207 | 127,989 (3.82%) | 22.03 ± 5.90 | 17.83 ± 1.29 | 23.84 ± 6.18 | 12.7 |
+| 2 | 0 | 50.997 | 50.996 | 3,107,488 | 0 (0.00%) | 27.95 ± 12.76 | 24.36 ± 10.60 | 29.51 ± 13.32 | 21.2 |
+| 2 | 1 | 49.997 | 49.997 | 3,107,488 | 0 (0.00%) | 27.74 ± 13.09 | 22.59 ± 9.52 | 29.97 ± 13.79 | 16.9 |
+| 2 | 2 | 48.997 | 48.997 | 3,107,488 | 0 (0.00%) | 27.36 ± 13.39 | 21.58 ± 9.30 | 29.86 ± 14.12 | 17.6 |
+| 2 | 3 | 47.997 | 47.997 | 3,109,594 | 2,106 (0.07%) | 26.84 ± 13.32 | 20.70 ± 7.99 | 29.49 ± 14.28 | 45.0 |
+| 2 | 4 | 46.997 | 46.993 | 3,113,806 | 6,318 (0.20%) | 26.29 ± 12.87 | 19.96 ± 6.39 | 29.02 ± 13.97 | 27.4 |
+| 2 | 5 | 45.997 | 45.993 | 3,121,398 | 13,910 (0.45%) | 25.80 ± 12.28 | 19.30 ± 5.43 | 28.60 ± 13.32 | 99.5 |
+| 2 | 6 | 44.997 | 44.968 | 3,130,654 | 23,166 (0.75%) | 25.23 ± 11.51 | 18.75 ± 3.86 | 28.02 ± 12.56 | 109.5 |
+| 2 | 7 | 43.997 | 43.976 | 3,142,250 | 34,762 (1.12%) | 24.62 ± 10.78 | 18.37 ± 1.64 | 27.32 ± 11.88 | 78.4 |
+| 2 | 8 | 42.997 | 42.985 | 3,158,682 | 51,194 (1.65%) | 24.04 ± 9.66 | 18.15 ± 1.45 | 26.58 ± 10.56 | 15.7 |
+| 2 | 9 | 41.997 | 41.993 | 3,184,162 | 76,674 (2.47%) | 23.40 ± 8.03 | 18.08 ± 1.40 | 25.70 ± 8.60 | 156.8 |
+| 2 | 10 | 40.997 | 40.997 | 3,219,288 | 111,800 (3.60%) | 22.79 ± 6.29 | 17.92 ± 1.29 | 24.89 ± 6.42 | 126.4 |
+| 2 | 11 | 39.997 | 39.996 | 3,279,296 | 171,808 (5.53%) | 22.17 ± 4.63 | 17.74 ± 1.16 | 24.09 ± 4.23 | 201.3 |
+| 3 | 0 | 53.512 | 53.507 | 3,441,326 | 0 (0.00%) | 27.23 ± 11.35 | 22.77 ± 8.47 | 29.16 ± 11.90 | 28.4 |
+| 3 | 1 | 52.512 | 52.510 | 3,441,326 | 0 (0.00%) | 26.95 ± 11.38 | 21.70 ± 8.13 | 29.21 ± 11.84 | 88.3 |
+| 3 | 2 | 51.512 | 51.507 | 3,441,326 | 0 (0.00%) | 26.48 ± 11.72 | 20.75 ± 6.53 | 28.95 ± 12.58 | 35.1 |
+| 3 | 3 | 50.512 | 50.508 | 3,441,326 | 0 (0.00%) | 26.34 ± 12.21 | 19.05 ± 4.12 | 29.48 ± 13.18 | 20.8 |
+| 3 | 4 | 49.512 | 49.512 | 3,444,888 | 3,562 (0.10%) | 25.82 ± 11.56 | 18.58 ± 1.93 | 28.94 ± 12.55 | 202.0 |
+| 3 | 5 | 48.512 | 48.506 | 3,456,796 | 15,470 (0.45%) | 25.18 ± 10.46 | 18.59 ± 1.91 | 28.02 ± 11.33 | 40.9 |
+| 3 | 6 | 47.512 | 47.512 | 3,475,924 | 34,598 (1.01%) | 24.67 ± 9.96 | 18.25 ± 1.59 | 27.44 ± 10.75 | 67.0 |
+| 3 | 7 | 46.512 | 46.512 | 3,518,277 | 76,951 (2.24%) | 24.13 ± 7.90 | 18.13 ± 1.60 | 26.73 ± 8.12 | 118.7 |
+| 3 | 8 | 45.512 | 45.512 | 3,604,958 | 163,632 (4.75%) | 23.65 ± 6.04 | 17.81 ± 1.25 | 26.17 ± 5.51 | 27.8 |
 
 ## Figures
 
