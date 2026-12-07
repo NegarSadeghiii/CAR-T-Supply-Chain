@@ -23,11 +23,22 @@ No holding cost (--no-holding): the same 6 instances as Baseline-Earliest, with 
   PatientAware min cost s.t. E_D <= eps at eps = ED_earliest - f (ED_earliest - ED_cap), f = 0, 25, 50, 75, 100%
   (0% = ED_earliest, 100% = ED_cap). Results in results_scan90/no_holding/.
 
+Trade-offs (--no-holding --tradeoffs), holding cost removed, 1,000 per year, replications 1-3 (same seeds):
+  B. Capacity: the C3 lines scaled in proportion to total lines 14, 16, ..., 30 (largest-remainder rounding, ties to
+     the facility listed first); per level and replication ED_cap and Baseline-Earliest.
+  A. C3 (4, 4, 10): PatientAware min cost s.t. E_D <= eps at eps = ED_earliest - k, k = 0, 1, 2, ... while
+     eps >= ED_cap. Turnaround time = delivery day - collection day (the patient's arrival in the 90-day arrival
+     process; = TRT), mean and SD across patients, for all, urgent and regular patients.
+  Figures (patients saved vs Baseline-Earliest on the x-axis; total lines vs patients lost). Results and figures in
+  results_scan90/tradeoffs/.
+
 Usage
   python run_scan90.py --workers 3                 # results in results_scan90/ (caching and resume)
   python run_scan90.py --tables-only               # rebuild the tables from the cache
   python run_scan90.py --earliest --workers 3      # Baseline-Earliest, results in results_scan90/earliest/
   python run_scan90.py --no-holding --workers 3    # no holding cost, results in results_scan90/no_holding/
+  python run_scan90.py --no-holding --tradeoffs --workers 4   # parts A, B and figures, results_scan90/tradeoffs/
+  python run_scan90.py --no-holding --tradeoffs --tables-only # tables and figures from the cache
 """
 import argparse
 import pickle
@@ -57,6 +68,8 @@ name_of = lambda k: f"{k[0]}_D{k[1]}_r{k[2]:02d}"
 EARLIEST_DEMAND = 1000
 EARLIEST_KEYS = [(layout, EARLIEST_DEMAND, r) for layout in LAYOUTS for r in REPS]
 LEVELS = [0, 25, 50, 75, 100]            # PatientAware without holding cost: % of ED_earliest - ED_cap removed
+TOTAL_LINES = [14, 16, 18, 20, 22, 24, 26, 28, 30]   # trade-offs part B: C3 scaled in proportion
+BASE_TOTAL = 18                                      # C3 itself (part A)
 
 
 def scan90_job(job):
@@ -446,6 +459,329 @@ def noholding_tables(out_dir):
           f"peak memory {S.peak_memory_GB.max():.2f} GB")
 
 
+# ----------------------------------------------------------------------------------------------------------------
+# Trade-offs (no holding cost): B capacity scaling, A PatientAware at eps = ED_earliest - k, figures
+# ----------------------------------------------------------------------------------------------------------------
+def scaled_lines(total, base=LAYOUTS["C3"]):
+    """C3 lines scaled in proportion to `total`, rounded by largest remainder (ties to the facility listed first)."""
+    exact = np.array(base, dtype=float) * total / sum(base)
+    lines = np.floor(exact).astype(int)
+    rem = exact - lines
+    for i in sorted(range(len(base)), key=lambda i: (-round(rem[i], 9), i))[:total - lines.sum()]:
+        lines[i] += 1
+    return tuple(int(x) for x in lines)
+
+
+def tradeoff_instance(r, lines):
+    seed = SEED0 + EARLIEST_DEMAND + r
+    pat = I.generate_poisson(ARRIVAL_DAYS, I.daily_rates(ARRIVAL_DAYS, EARLIEST_DEMAND), URGENT_SHARE, seed)
+    d = I.make_data_continuous(pat, ND, lines)
+    plans = M.enumerate_plans(d, holding=False)
+    return seed, pat, d, plans
+
+
+def tradeoff_model(d, plans):
+    mdl = M.build_model(d, plans)
+    mdl.obj_wait = pyo.Objective(expr=sum(plans[k]["wait"] * mdl.X[k] for k in plans), sense=pyo.minimize)
+    mdl.obj_wait.deactivate()
+    return mdl
+
+
+def turnaround(tab):
+    """Turnaround = delivery day - collection day (TRT); also delivery day - arrival day at the facility."""
+    out = {}
+    fac = tab.delivery - tab.arrival
+    for grp, m in (("all", slice(None)), ("urgent", tab.cls == "U"), ("regular", tab.cls == "R")):
+        out[f"turnaround mean ({grp})"] = tab.TRT[m].mean()
+        out[f"turnaround SD ({grp})"] = tab.TRT[m].std(ddof=1)
+        out[f"delivery - facility arrival mean ({grp})"] = fac[m].mean()
+        out[f"delivery - facility arrival SD ({grp})"] = fac[m].std(ddof=1)
+    out["total waiting days"] = int(tab.W.sum())
+    return out
+
+
+def _chk_factory(checks, inst):
+    def chk(model, name, ok, note=""):
+        checks.append(dict(instance=inst, model=model, check=name,
+                           result=ok if isinstance(ok, str) else ("PASS" if ok else "FAIL"), note=note))
+    return chk
+
+
+def _evaluate(d, plans, mdl, chk, label, s, eps=None):
+    chk(label, "solve optimal or logged", True if s["status"] == "optimal"
+        else f"LOGGED ({s['status']}, gap {s['mip_gap']:.2e})" if s["has_solution"] else f"LOGGED ({s['status']})")
+    if not s["has_solution"]:
+        return None, None
+    tab = M.plan_table(d, plans, mdl)
+    for c, ok in M.check_plan(d, plans, tab, mdl, eps=eps).items():
+        chk(label, c, ok)
+    return M.plan_metrics(tab), tab
+
+
+base_name = lambda total, r: f"lines{total}_r{r:02d}"
+pa_name = lambda r, k: f"C3_r{r:02d}_k{k:02d}"
+
+
+def tradeoff_base_job(job):
+    """Part B (and the reference of part A at 18 lines): ED_cap, Baseline-Earliest (a) min cost, (b) min waiting."""
+    (total, r), out_dir, solver, time_limit, threads = job
+    t0 = time.time()
+    lines = scaled_lines(total)
+    seed, pat, d, plans = tradeoff_instance(r, lines)
+    inst = base_name(total, r)
+    checks = []
+    chk = _chk_factory(checks, inst)
+    row = {"instance": inst, "total lines": total, "lines": str(lines), "rep": r, "seed": seed, "N": len(pat),
+           "n_urgent": int((pat["class"] == "U").sum()), "NT": d["NT"], "n_plans": len(plans),
+           **I.facility_loads(pat, lines, ARRIVAL_DAYS)}
+
+    def stats(label, s):
+        row.update({f"{label} status": s["status"], f"{label} solve (s)": s["solve_s"], f"{label} MIP gap": s["mip_gap"]})
+
+    if len({k[0] for k in plans}) < len(pat):
+        row.update(status="infeasible", note="a patient has no admissible plan within ND")
+    else:
+        mdl = tradeoff_model(d, plans)
+        opt = M.new_solver(solver, time_limit, threads)
+        s = M.solve(opt, mdl, "ED")
+        stats("ED_cap", s)
+        m_cap, _ = _evaluate(d, plans, mdl, chk, "ED_cap", s)
+        if m_cap is None:
+            row["status"] = "infeasible" if s["status"] == "infeasible" else f"ED_cap {s['status']}"
+        else:
+            row["ED_cap"] = m_cap["E_D"]
+            sa = M.solve(opt, mdl, "cost")
+            stats("Earliest stage a (min cost)", sa)
+            chk("Baseline-Earliest stage a", "solve optimal or logged",
+                True if sa["status"] == "optimal" else f"LOGGED ({sa['status']})")
+            if sa["has_solution"]:
+                C_star = sa["objective"]
+                cap = C_star * (1 + M.TIE_TOL)
+                row["C*"] = C_star
+                sb = M.solve(opt, mdl, "wait", cost_cap=cap)
+                stats("Earliest stage b (min waiting)", sb)
+                m_e, tab = _evaluate(d, plans, mdl, chk, "Baseline-Earliest", sb)
+                if m_e is not None:
+                    row.update({"ED_earliest": m_e["E_D"], "cost, Baseline-Earliest": m_e["cost"], **turnaround(tab)})
+                    chk("Baseline-Earliest", "stage (b) keeps the minimum cost (within 1e-6 relative)",
+                        m_e["cost"] <= cap + 1e-6, f"{m_e['cost']:,.2f} vs C* {C_star:,.2f}")
+                    chk("Baseline-Earliest", "ED_cap <= ED_earliest", row["ED_cap"] <= m_e["E_D"] + 1e-6)
+            st = [v for k_, v in row.items() if k_.endswith(" status")]
+            row["status"] = "optimal" if len(st) == 3 and all(v == "optimal" for v in st) else "not optimal (see the solve statuses)"
+    row.update({"seconds": time.time() - t0, "peak_memory_GB": peak_memory_gb()})
+    _dump(Path(out_dir) / "_cache" / f"{inst}.pkl", dict(row=row, checks=checks))
+
+
+def tradeoff_pa_job(job):
+    """Part A: PatientAware min cost s.t. E_D <= ED_earliest - k on C3."""
+    (r, k, eps, cost_e), out_dir, solver, time_limit, threads = job
+    t0 = time.time()
+    lines = LAYOUTS["C3"]
+    seed, pat, d, plans = tradeoff_instance(r, lines)
+    inst = pa_name(r, k)
+    checks = []
+    chk = _chk_factory(checks, inst)
+    mdl = tradeoff_model(d, plans)
+    opt = M.new_solver(solver, time_limit, threads)
+    s = M.solve(opt, mdl, "cost", eps=eps)
+    m, tab = _evaluate(d, plans, mdl, chk, f"PatientAware k={k}", s, eps=eps)
+    row = {"instance": inst, "rep": r, "k": k, "eps": eps, "status": s["status"], "solve (s)": s["solve_s"],
+           "MIP gap": s["mip_gap"]}
+    if m is not None:
+        inc = m["cost"] - cost_e
+        row.update({"E_D": m["E_D"], "cost": m["cost"], "cost increase vs Baseline-Earliest": inc,
+                    "cost increase vs Baseline-Earliest (%)": 100 * inc / cost_e, **turnaround(tab)})
+        chk(f"PatientAware k={k}", "cost >= cost of Baseline-Earliest (within 1e-6 relative)",
+            m["cost"] >= cost_e * (1 - M.TIE_TOL) - 1e-6, f"{m['cost']:,.2f} vs {cost_e:,.2f}")
+    row.update({"seconds": time.time() - t0, "peak_memory_GB": peak_memory_gb()})
+    _dump(Path(out_dir) / "_cache" / f"{inst}.pkl", dict(row=row, checks=checks))
+
+
+def _dump(path, obj):
+    with open(path.with_suffix(".tmp"), "wb") as fh:
+        pickle.dump(obj, fh)
+    path.with_suffix(".tmp").replace(path)
+
+
+def _load(path):
+    with open(path, "rb") as fh:
+        return pickle.load(fh)
+
+
+def pa_keys(out_dir):
+    """(r, k, eps, cost of Baseline-Earliest) for every k with eps = ED_earliest - k >= ED_cap (needs part B at 18 lines)."""
+    keys = []
+    for r in REPS:
+        c = out_dir / "_cache" / f"{base_name(BASE_TOTAL, r)}.pkl"
+        if not c.exists():
+            continue
+        row = _load(c)["row"]
+        if "ED_earliest" not in row:
+            continue
+        e, cap = row["ED_earliest"], row["ED_cap"]
+        k = 0
+        while e - k >= cap - 1e-9:
+            keys.append((r, k, max(e - k, cap), row["cost, Baseline-Earliest"]))
+            k += 1
+    return keys
+
+
+def run_tradeoffs(out_dir, args, threads):
+    base = [(t, r) for t in TOTAL_LINES for r in REPS]
+    base = sorted(base, key=lambda x: x[0] != BASE_TOTAL)            # C3 first, so part A can start early
+    print(f"tradeoffs part B: {len(base)} instances (ED_cap + Baseline-Earliest), layouts "
+          + ", ".join(f"{t}: {scaled_lines(t)}" for t in TOTAL_LINES), flush=True)
+    run_jobs(tradeoff_base_job, [(b, str(out_dir), args.solver, args.time_limit, threads) for b in base],
+             [base_name(*b) for b in base], lambda n: out_dir / "_cache" / f"{n}.pkl", args.workers, max_mem_gb=args.max_mem_gb)
+    keys = pa_keys(out_dir)
+    keys = sorted(keys, key=lambda x: (x[1], x[0]))
+    print(f"tradeoffs part A: {len(keys)} PatientAware solves on C3", flush=True)
+    run_jobs(tradeoff_pa_job, [(k, str(out_dir), args.solver, args.time_limit, threads) for k in keys],
+             [pa_name(k[0], k[1]) for k in keys], lambda n: out_dir / "_cache" / f"{n}.pkl", args.workers,
+             max_mem_gb=args.max_mem_gb)
+
+
+TA_COLS = [f"turnaround {s} ({g})" for g in ("all", "urgent", "regular") for s in ("mean", "SD")]
+
+
+def tradeoff_tables(out_dir):
+    B, A, checks = [], [], []
+    for t in TOTAL_LINES:
+        for r in REPS:
+            c = out_dir / "_cache" / f"{base_name(t, r)}.pkl"
+            if c.exists():
+                res = _load(c)
+                B.append(res["row"])
+                checks += res["checks"]
+    for r, k, _, _ in pa_keys(out_dir):
+        c = out_dir / "_cache" / f"{pa_name(r, k)}.pkl"
+        if c.exists():
+            res = _load(c)
+            A.append(res["row"])
+            checks += res["checks"]
+    B, A = pd.DataFrame(B), pd.DataFrame(A)
+    chk = _chk_factory(checks, "C3 (part A)")
+    if B.empty:
+        print("no finished instances")
+        return
+    solves = ["ED_cap", "Earliest stage a (min cost)", "Earliest stage b (min waiting)"]
+    cols = (["instance", "total lines", "lines", "rep", "seed", "N", "n_urgent", "status", "load overall", "ED_cap",
+             "ED_earliest", "C*", "cost, Baseline-Earliest"] + [f"{s} {x}" for s in solves for x in ("status", "solve (s)", "MIP gap")])
+    B = B.reindex(columns=cols + [c for c in B.columns if c not in cols])
+    B.to_csv(out_dir / "capacity.csv", index=False)
+    g = B.groupby("total lines")
+    feas = B[B.status != "infeasible"].groupby("total lines")
+    gap_cols = [f"{s} MIP gap" for s in solves]
+    CS = pd.DataFrame({"lines": g.lines.first(), "replications": g.size(),
+                       "infeasible replications": g.status.apply(lambda x: int((x == "infeasible").sum())),
+                       "load overall (mean)": g["load overall"].mean(),
+                       "ED_cap (mean)": feas.ED_cap.mean(), "ED_cap (SE)": feas.ED_cap.sem(),
+                       "ED_earliest (mean)": feas.ED_earliest.mean(), "ED_earliest (SE)": feas.ED_earliest.sem(),
+                       **{f"{s} solve (s), max": g[f"{s} solve (s)"].max() for s in solves},
+                       "MIP gap, max over solves": g[gap_cols].max().max(axis=1)}).reset_index()
+    CS.to_csv(out_dir / "capacity_summary.csv", index=False)
+    E = B[B["total lines"] == BASE_TOTAL]
+    ecols = (["instance", "rep", "N", "n_urgent", "ED_cap", "ED_earliest", "cost, Baseline-Earliest", "total waiting days"]
+             + TA_COLS + [c for c in E.columns if c.startswith("delivery - facility")]
+             + [f"{s} {x}" for s in solves for x in ("solve (s)", "MIP gap")])
+    E = E.reindex(columns=ecols)
+    E.to_csv(out_dir / "baseline_earliest.csv", index=False)
+    if len(A):
+        A = A.sort_values(["rep", "k"])
+        acols = (["instance", "rep", "k", "eps", "E_D", "cost", "cost increase vs Baseline-Earliest",
+                  "cost increase vs Baseline-Earliest (%)"] + TA_COLS + ["total waiting days", "status", "solve (s)", "MIP gap"])
+        A = A.reindex(columns=acols + [c for c in A.columns if c not in acols])
+        A.to_csv(out_dir / "patientaware_k.csv", index=False)
+        for r, a in A.groupby("rep"):
+            a = a.dropna(subset=["E_D"])
+            e = E[E.rep == r]
+            if len(a) and len(e) and a.k.iloc[0] == 0:
+                chk(f"PatientAware r{r:02d}", "k = 0 has the cost of Baseline-Earliest",
+                    abs(a.cost.iloc[0] - e["cost, Baseline-Earliest"].iloc[0]) <= 1e-6 * a.cost.iloc[0])
+            if len(a) >= 2:
+                chk(f"PatientAware r{r:02d}", "along k cost rises (does not fall)",
+                    bool((a.cost.diff().dropna() >= -1e-6 * a.cost.max()).all()))
+                chk(f"PatientAware r{r:02d}", "along k E_D falls (does not rise)", bool((a.E_D.diff().dropna() <= 1e-6).all()))
+    CHK = pd.DataFrame(checks, columns=["instance", "model", "check", "result", "note"])
+    CHK.to_csv(out_dir / "checks.csv", index=False)
+    pd.set_option("display.width", 250, "display.max_columns", 60)
+    print(f"\npart B: {len(B)} instances; status {B.status.value_counts().to_dict()}")
+    print(CS.to_string(index=False, float_format=lambda x: f"{x:,.4g}"))
+    print("\nBaseline-Earliest (C3):")
+    print(E.set_index("instance").T.to_string(float_format=lambda x: f"{x:,.4g}"))
+    if len(A):
+        print(f"\npart A: {len(A)} PatientAware solves; status {A.status.value_counts().to_dict()}")
+        print(A[acols[1:]].to_string(index=False, float_format=lambda x: f"{x:,.4g}"))
+    res_type = CHK.result.where(~CHK.result.str.startswith("LOGGED"), "LOGGED")
+    print(f"\nchecks: {int((res_type == 'PASS').sum())} PASS, {int((res_type == 'FAIL').sum())} FAIL, "
+          f"{int((res_type == 'LOGGED').sum())} LOGGED")
+    bad = CHK[CHK.result != "PASS"]
+    if len(bad):
+        print(bad.to_string(index=False))
+    allsec = pd.concat([B.seconds, A.seconds]) if len(A) else B.seconds
+    print(f"run time: sum over solves {allsec.sum():,.0f} s; peak memory "
+          f"{max(B.peak_memory_GB.max(), A.peak_memory_GB.max() if len(A) else 0):.2f} GB")
+    tradeoff_figures(out_dir, A, CS, B)
+
+
+def tradeoff_figures(out_dir, A, CS, B):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from figures import LEGEND_OUT, save, sem
+    fig_dir = out_dir / "figures"
+    blue, orange, green, ochre = "#2a78d6", "#eb6834", "#1baf7a", "#eda100"
+    if len(A):
+        A = A.dropna(subset=["E_D"])
+        kmax = int(A.groupby("rep").k.max().min())            # the largest k reached in every replication
+        A = A[A.k <= kmax]
+        ks = np.arange(kmax + 1)
+        # 1 cost increase vs k
+        fig, ax = plt.subplots(figsize=(6.4, 3.8))
+        g = A.groupby("k")["cost increase vs Baseline-Earliest"]
+        for r, a in A.groupby("rep"):
+            ax.scatter(a.k, a["cost increase vs Baseline-Earliest"] / 1e3, s=12, color="black", alpha=0.45, zorder=3,
+                       label="Replication" if r == A.rep.min() else None)
+        ax.errorbar(ks, g.mean().reindex(ks) / 1e3, yerr=g.apply(sem).reindex(ks) / 1e3, color=blue, marker="o",
+                    capsize=3, linewidth=1.6, zorder=2, label="Mean ± SE")
+        ax.set_xlabel("Patients saved vs Baseline-Earliest")
+        ax.set_ylabel("Cost increase vs Baseline-Earliest\n(thousand USD)")
+        ax.set_xticks(ks)
+        ax.legend(**LEGEND_OUT)
+        save(fig, fig_dir, "fig_T1_cost_increase_vs_k")
+        # 2 turnaround vs k
+        fig, ax = plt.subplots(figsize=(6.4, 3.8))
+        E = B[(B["total lines"] == BASE_TOTAL) & B.ED_earliest.notna()]
+        for grp, col in (("all", INK_COL), ("urgent", orange), ("regular", blue)):
+            c = f"turnaround mean ({grp})"
+            g = A.groupby("k")[c]
+            ax.errorbar(ks, g.mean().reindex(ks), yerr=g.apply(sem).reindex(ks), color=col, marker="o", capsize=3,
+                        linewidth=1.6, label=f"PatientAware, {grp} patients (mean ± SE)")
+            ax.axhline(E[c].mean(), color=col, linestyle="--", linewidth=1.0, label=f"Baseline-Earliest, {grp} patients")
+        ax.set_xlabel("Patients saved vs Baseline-Earliest")
+        ax.set_ylabel("Turnaround time (days)")
+        ax.set_xticks(ks)
+        ax.legend(**LEGEND_OUT)
+        save(fig, fig_dir, "fig_T2_turnaround_vs_k")
+    # 3 total lines vs patients lost
+    fig, ax = plt.subplots(figsize=(6.4, 3.8))
+    F = B[B.ED_earliest.notna()]
+    for col, name, color, ls, mk in (("ED_earliest", "Baseline-Earliest (ED_earliest)", blue, "--", "s"),
+                                     ("ED_cap", "ED_cap", orange, "-", "o")):
+        ax.scatter(F["total lines"], F[col], s=12, color=color, alpha=0.45, zorder=3)
+        ax.errorbar(CS["total lines"], CS[f"{col} (mean)"], yerr=CS[f"{col} (SE)"].fillna(0), color=color, linestyle=ls,
+                    marker=mk, capsize=3, linewidth=1.6, label=f"{name}, mean ± SE")
+    ax.scatter([], [], s=12, color="grey", alpha=0.45, label="Replication")
+    ax.set_xlabel("Total lines (C3 scaled in proportion)")
+    ax.set_ylabel("Patients lost (E_D)")
+    ax.set_xticks(TOTAL_LINES)
+    ax.legend(**LEGEND_OUT)
+    save(fig, fig_dir, "fig_T3_lines_vs_patients_lost")
+
+
+INK_COL = "#1a1a1a"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--solver", choices=["highs", "gurobi"], default="highs")
@@ -457,10 +793,24 @@ def main():
     ap.add_argument("--earliest", action="store_true", help="Baseline-Earliest at 1,000 per year (results_scan90/earliest/)")
     ap.add_argument("--no-holding", action="store_true",
                     help="no holding cost: ED_cap, Baseline-Earliest, PatientAware at 1,000 per year (results_scan90/no_holding/)")
+    ap.add_argument("--tradeoffs", action="store_true",
+                    help="with --no-holding: parts A (eps = ED_earliest - k), B (capacity) and figures (results_scan90/tradeoffs/)")
     ap.add_argument("--out", help="output folder (default results_scan90/, results_scan90/earliest/ or results_scan90/no_holding/)")
     args = ap.parse_args()
     if args.earliest and args.no_holding:
         ap.error("choose --earliest or --no-holding")
+    if args.tradeoffs and not args.no_holding:
+        ap.error("--tradeoffs needs --no-holding")
+    if args.tradeoffs:
+        out_dir = Path(args.out) if args.out else OUT_DIR / "tradeoffs"
+        (out_dir / "_cache").mkdir(parents=True, exist_ok=True)
+        if not args.tables_only:
+            threads = args.threads if args.threads is not None else (0 if args.workers == 1 else 1)
+            t0 = time.time()
+            run_tradeoffs(out_dir, args, threads)
+            print(f"wall time of this run: {time.time() - t0:,.0f} s")
+        tradeoff_tables(out_dir)
+        return
     if args.no_holding:
         sub, job_fn, keys, tab_fn = "no_holding", noholding_job, EARLIEST_KEYS, noholding_tables
         what = "no holding cost: ED_cap + Baseline-Earliest + PatientAware x 5"
