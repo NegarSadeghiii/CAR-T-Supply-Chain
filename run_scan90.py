@@ -14,8 +14,9 @@ W_p = manufacturing start day - arrival day at the facility.
   Layout C3. ED_cap and Baseline-Earliest as above; PatientAware at eps = ED_earliest - k, k = 0, 1, 2, ... while
   eps >= ED_cap, in two steps: (1) min cost s.t. E_D <= eps -> C_eps; (2) min sum_p W_p s.t. cost <= C_eps(1 + 1e-6)
   and E_D <= eps. Turnaround = delivery day - collection day (the patient's arrival day; = TRT), mean and SD across
-  patients. Two figures with E_D on the x-axis (mean +/- SE across replications, one point per k): total cost, and
-  mean turnaround of urgent and of regular patients.
+  patients. One figure (results_scan90/tradeoffs/figures/fig_tradeoffs_1000): x = k (patients saved vs
+  Baseline-Earliest), (a) extra cost, (b) mean turnaround of urgent and of regular patients; mean +/- SE across
+  replications, using only the k values present in every replication.
 
 Usage
   python run_scan90.py --no-holding --workers 3
@@ -519,21 +520,19 @@ def tradeoff_tables(out_dir):
 
 
 # ----------------------------------------------------------------------------------------------------------------
-# Figures (data only: axis labels and legends, no titles or annotations)
+# Figure (data only: title, panel labels, axis labels and legends; no annotations)
 # ----------------------------------------------------------------------------------------------------------------
-BLUE, ORANGE, INK = "#2a78d6", "#eb6834", "#1a1a1a"
-LEGEND_OUT = dict(loc="upper left", bbox_to_anchor=(1.02, 1.0), borderaxespad=0)
+TEAL, PURPLE = "#138D90", "#9B1B8F"
 
 
 def _plt():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    plt.rcParams.update({"figure.facecolor": "#ffffff", "axes.facecolor": "#ffffff", "savefig.facecolor": "#ffffff",
-                         "axes.edgecolor": "#9a9893", "axes.labelcolor": INK, "xtick.color": "#52514e",
-                         "ytick.color": "#52514e", "text.color": INK, "axes.spines.top": False,
-                         "axes.spines.right": False, "axes.grid": True, "grid.color": "#e4e3df", "grid.linewidth": 0.6,
-                         "axes.axisbelow": True, "font.size": 10, "legend.frameon": False})
+    plt.rcParams.update({"figure.facecolor": "white", "axes.facecolor": "white", "savefig.facecolor": "white",
+                         "axes.edgecolor": "black", "axes.linewidth": 0.8, "axes.grid": False,
+                         "axes.spines.top": True, "axes.spines.right": True, "xtick.direction": "out",
+                         "ytick.direction": "out", "font.size": 10, "legend.frameon": False})
     return plt
 
 
@@ -542,52 +541,58 @@ def sem(x):
     return x.std(ddof=1) / np.sqrt(len(x)) if len(x) > 1 else 0.0
 
 
-def save(plt, fig, out, name):
-    out.mkdir(parents=True, exist_ok=True)
-    for ext, kw in (("png", {"dpi": 300}), ("pdf", {})):
-        fig.savefig(out / f"{name}.{ext}", bbox_inches="tight", **kw)
-    plt.close(fig)
-    print(f"  saved {out / name}.png and .pdf")
+def figure_data(A):
+    """Per k: mean and SE across replications. Only k values present in every replication are used, so every point
+    averages over the same replications (a k missing in one replication is left out and listed)."""
+    A = A.dropna(subset=["E_D"])
+    reps = sorted(A.rep.unique())
+    have = A.groupby("k").rep.apply(lambda r: sorted(r.unique()))
+    ks = [k for k in have.index if have[k] == reps]
+    missing = {int(k): [r for r in reps if r not in have[k]] for k in have.index if have[k] != reps}
+    A = A[A.k.isin(ks)]
+    g = A.groupby("k")
+    F = pd.DataFrame({"replications": g.rep.apply(lambda r: ", ".join(str(x) for x in sorted(r))), "n": g.size()})
+    for c, name in (("cost increase vs Baseline-Earliest", "extra cost (USD)"), ("E_D", "E_D"),
+                    ("turnaround mean (urgent)", "turnaround urgent (days)"),
+                    ("turnaround mean (regular)", "turnaround regular (days)")):
+        F[f"{name}, mean"] = g[c].mean()
+        F[f"{name}, SE"] = g[c].apply(sem)
+    return F.reset_index(), missing
 
 
 def tradeoff_figures(out_dir, A):
-    """x = E_D; one point per k = mean across replications, SE both ways; k = 0 (Baseline-Earliest) open marker."""
+    """One figure, two panels: (a) extra cost vs Baseline-Earliest, (b) mean turnaround of urgent and regular patients,
+    both against k = patients saved vs Baseline-Earliest. Mean +/- SE across replications."""
     plt = _plt()
+    F, missing = figure_data(A)
+    F.to_csv(out_dir / "figure_data.csv", index=False)
+    if missing:
+        print("  left out of the figure (not in every replication): "
+              + "; ".join(f"k = {k} (missing replication {', '.join(map(str, r))})" for k, r in missing.items()))
+    solid = dict(color=TEAL, marker="o", linestyle="-", markersize=5, capsize=3, linewidth=1.6)
+    dashed = dict(color=PURPLE, marker="s", linestyle="--", markersize=5, capsize=3, linewidth=1.6)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4))
+    ax1.errorbar(F.k, F["extra cost (USD), mean"], yerr=F["extra cost (USD), SE"], label="PatientAware", **solid)
+    ax1.set_ylabel("Extra cost vs Baseline (USD)")
+    ax1.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    ax2.errorbar(F.k, F["turnaround urgent (days), mean"], yerr=F["turnaround urgent (days), SE"], label="Urgent patients", **solid)
+    ax2.errorbar(F.k, F["turnaround regular (days), mean"], yerr=F["turnaround regular (days), SE"], label="Regular patients", **dashed)
+    ax2.set_ylabel("Mean turnaround time (days)")
+    for ax, lab in ((ax1, "(a)"), (ax2, "(b)")):
+        ax.set_xlabel("Patients saved vs Baseline")
+        ax.set_xticks(range(0, int(F.k.max()) + 1))
+        ax.set_title(lab, loc="left", fontsize=11)
+        lo, hi = ax.get_ylim()
+        ax.set_ylim(lo, hi + (0.25 if ax is ax1 else 0.45) * (hi - lo))      # room for the legend above the data
+        ax.legend(loc="upper right")
+    fig.suptitle("1000 patients/year", fontweight="bold", fontsize=13)
+    fig.tight_layout()
     fig_dir = out_dir / "figures"
-    A = A.dropna(subset=["E_D"])
-    kmax = int(A.groupby("rep").k.max().min())            # the largest k reached in every replication
-    A = A[A.k <= kmax]
-    g = A.groupby("k")
-    x, xe = g.E_D.mean(), g.E_D.apply(sem)
-
-    def series(ax, y, ye, color, label):
-        ax.errorbar(x, y, xerr=xe, yerr=ye, color=color, marker="o", markersize=5, capsize=3, linewidth=1.6,
-                    label=label, zorder=2)
-        ax.plot(x.loc[[0]], y.loc[[0]], marker="o", markersize=9, markerfacecolor="white", markeredgecolor=color,
-                markeredgewidth=1.6, linestyle="none", zorder=3)
-
-    def k0_handle(ax, color):
-        ax.plot([], [], marker="o", markersize=9, markerfacecolor="white", markeredgecolor=color, markeredgewidth=1.6,
-                linestyle="none", label="k = 0 (Baseline-Earliest)")
-
-    # 1 cost
-    fig, ax = plt.subplots(figsize=(6.4, 3.8))
-    series(ax, g.cost.mean() / 1e6, g.cost.apply(sem) / 1e6, BLUE, f"PatientAware, k = 0 to {kmax}, mean ± SE")
-    k0_handle(ax, BLUE)
-    ax.set_xlabel("Patients lost (E_D)")
-    ax.set_ylabel("Total cost (million USD)")
-    ax.legend(**LEGEND_OUT)
-    save(plt, fig, fig_dir, "fig_T1_cost_vs_ED")
-    # 2 turnaround, urgent and regular
-    fig, ax = plt.subplots(figsize=(6.4, 3.8))
-    for grp, col in (("urgent", ORANGE), ("regular", BLUE)):
-        c = f"turnaround mean ({grp})"
-        series(ax, g[c].mean(), g[c].apply(sem), col, f"{grp.capitalize()} patients, mean ± SE")
-    k0_handle(ax, INK)
-    ax.set_xlabel("Patients lost (E_D)")
-    ax.set_ylabel("Mean turnaround time (days)")
-    ax.legend(**LEGEND_OUT)
-    save(plt, fig, fig_dir, "fig_T2_turnaround_vs_ED")
+    fig_dir.mkdir(parents=True, exist_ok=True)
+    for ext, kw in (("png", {"dpi": 300}), ("pdf", {})):
+        fig.savefig(fig_dir / f"fig_tradeoffs_1000.{ext}", bbox_inches="tight", **kw)
+    plt.close(fig)
+    print(f"  saved {fig_dir / 'fig_tradeoffs_1000'}.png and .pdf")
 
 
 def main():
