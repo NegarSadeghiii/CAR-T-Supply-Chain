@@ -122,6 +122,13 @@ university e-mail and request a free academic licence in the User Portal, then f
 python -c "import gurobipy as gp; m = gp.Model(); print(gp.gurobi.version())"
 ```
 
+If it fails with "Version number is 14.0, license is for version 13.0", install the `gurobipy` that matches the
+licence:
+
+```bash
+pip install "gurobipy>=13,<14"
+```
+
 **3. Quick test** (about 30 s; writes to a separate folder that you can delete afterwards):
 
 ```bash

@@ -5,4 +5,5 @@ pandas>=2.1         # tested 3.0.5
 openpyxl>=3.1       # tested 3.1.5 (reads the network workbook)
 matplotlib>=3.8     # tested 3.11.2
 highspy>=1.7        # tested 1.16.0 (default solver)
-gurobipy>=11.0      # tested 14.0.0 (needs a Gurobi licence for full-size models)
+gurobipy>=11.0      # tested 13 and 14; the major version must match your Gurobi licence,
+                    # e.g. pip install "gurobipy>=13,<14" for a version 13 licence
