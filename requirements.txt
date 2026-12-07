@@ -1,0 +1,8 @@
+# Python 3.11 or newer (tested with 3.13)
+pyomo>=6.7          # tested 6.10.1 (appsi interfaces to HiGHS and Gurobi)
+numpy>=1.26         # tested 2.5.3
+pandas>=2.1         # tested 3.0.5
+openpyxl>=3.1       # tested 3.1.5 (reads the network workbook)
+matplotlib>=3.8     # tested 3.11.2
+highspy>=1.7        # tested 1.16.0 (default solver)
+gurobipy>=11.0      # tested 14.0.0 (needs a Gurobi licence for full-size models)

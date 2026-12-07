@@ -11,7 +11,7 @@ patients who become ineligible (patients lost); E_U is reported, never optimised
 | `ED_cap` | min E_D subject to capacity only (no cost term) |
 | `Baseline-Earliest` | (a) min cost → C\*; (b) min total waiting days Σ W_p s.t. cost ≤ C\*(1 + 1e-6). No patient state or risk in either step. Its E_D is `ED_earliest` |
 | `PatientAware` (no-holding run) | min cost s.t. E_D ≤ ε |
-| `PatientAware` (trade-off run) | (1) min cost s.t. E_D ≤ ε → C_ε; (2) min Σ W_p s.t. cost ≤ C_ε(1 + 1e-6) and E_D ≤ ε |
+| `PatientAware` (trade-off run, base case, sensitivity) | (1) min cost s.t. E_D ≤ ε → C_ε; (2) min Σ W_p s.t. cost ≤ C_ε(1 + 1e-6) and E_D ≤ ε |
 
 W_p = manufacturing start day − arrival day at the facility. Turnaround = delivery day − collection day (the
 patient's arrival day; the vein-to-vein time TRT).
@@ -28,27 +28,156 @@ transition probabilities of the workbook; horizon = last collection day + ND + 2
 |---|---|
 | `model.py` | Compact model (binary X[p, plan]); `enumerate_plans(d, holding=False)` removes the holding cost; `solve` selects any objective `obj_<name>` with an optional cost cap and E_D ≤ ε; HiGHS / Gurobi wrapper; plan checks |
 | `instances.py` | Network data (read from `CART_instance_30patients_cap4.xlsx`); Poisson arrivals; model data |
-| `run_scan90.py` | `--no-holding` and `--tradeoffs` runs, tables and the trade-off figure |
-| `results_scan90/no_holding/` | No-holding run |
-| `results_scan90/tradeoffs/` | Trade-off run and figure |
+| `run_experiments.py` | `--base-case` and `--sensitivity` runs (the full experiments), tables and figures |
+| `run_scan90.py` | `--no-holding` and `--tradeoffs` runs (earlier runs); also the shared job runner and checks |
+| `requirements.txt` | Python packages |
+| `results_scan90/no_holding/` | No-holding run (HiGHS) |
+| `results_scan90/tradeoffs/` | Trade-off run and figure (HiGHS; replication 1, k = 3 missing) |
+| `results_experiments/` | Created by `run_experiments.py` (not in the repository until you run it) |
 
 ## Setup
 
+See "Running on my machine with Gurobi" below for the full steps. In short: Python 3.11 or newer and
+
 ```bash
-conda create -n cart-doe -c conda-forge python=3.11 pyomo pandas numpy scipy openpyxl matplotlib -y
+pip install -r requirements.txt
+```
+
+The default solver is HiGHS; add `--solver gurobi` to use Gurobi (it needs a full licence: the pip licence is
+limited to 2,000 variables). `--time-limit` sets the limit per solve in seconds (default 3600); every solve records its
+status, solve time and MIP gap. Each finished job is cached in `<results folder>/_cache/`; running the same command
+again resumes where it stopped. `--tables-only` rebuilds the tables and figures from the cache.
+
+## Full experiments (`run_experiments.py`)
+
+Every model as in the table above, with the two-step PatientAware at ε = `ED_earliest` − k, k = 0, 1, 2, … while
+ε ≥ `ED_cap`. Holding cost removed; 90-day arrivals; seed 900,000 + demand + replication, so the lines, ND and urgent
+levels at 1,000 per year use the same patients. A replication whose `ED_cap` is infeasible is reported and gets no
+PatientAware runs. Every point of a curve is the mean across the feasible replications, and a k is used only if every
+feasible replication has it, so a curve ends at the last k that all its replications reach.
+
+**(a) Base case** (`--base-case`): C3 (4, 4, 10), 1,000 per year, ND 52, 30% urgent.
+- `fig_base_case`: (a) cost per therapy by component (manufacturing, outbound and return transport; mean across
+  replications) vs patients saved; (b) extra cost vs Baseline-Earliest vs patients saved (mean ± SE); (c) lines in use
+  at each facility as % of its lines, day by day, Baseline-Earliest, replication 1; (d) lines in use at all facilities,
+  Baseline-Earliest and PatientAware at the largest k, replication 1, with the capacity line.
+- `fig_tradeoffs`: (a) extra cost, (b) mean turnaround of urgent and regular patients, vs patients saved (mean ± SE).
+
+**(b) One-factor sensitivity** (`--sensitivity`); the base case is one level of every factor and is solved once:
+
+| Factor | Levels | Load (demand / 365 × T_MFE / lines) |
+|---|---|---|
+| Demand (system size) | 1,000 → (4, 4, 10), 18 lines; 1,500 → (10, 10, 10), 30; 2,000 → (10, 10, 20), 40; 3,000 → (20, 20, 20), 60 | 1.07; 0.96; 0.96; 0.96 |
+| Capacity (1,000 per year) | 14 → (3, 3, 8); 18 → (4, 4, 10); 22 → (5, 5, 12); 26 → (6, 6, 14); 30 → (7, 7, 16) total lines (C3 scaled, largest remainder) | 1.37; 1.07; 0.87; 0.74; 0.64 |
+| ND | 36, 41, 52, 63 days | 1.07 |
+| Urgent share | 10%, 20%, 30% | 1.07 |
+
+One figure per factor (`fig_sensitivity_<factor>`): extra cost vs Baseline-Earliest against patients saved, one
+curve per level (mean across replications; the SE is in `curve_data.csv`). `levels.csv` lists for every level the
+layout, load, feasible and infeasible replications, the last k plotted and any k left out.
+
+Outputs: `results_experiments/base_case/` and `results_experiments/sensitivity/`, each with `baseline_earliest.csv`,
+`patientaware_k.csv` (every solve: ε, E_D, cost, extra cost, cost by component, turnaround mean and SD by class,
+status, solve time and MIP gap of each step), `checks.csv`, the figure data and `figures/` (PNG 300 dpi and PDF).
+The solves are cached in `results_experiments/_cache/`, shared by both runs.
+
+## Running on my machine with Gurobi
+
+**1. Install** (once). Python 3.11 or newer; the packages are in `requirements.txt` (including `gurobipy`).
+
+```bash
+git clone https://github.com/NegarSadeghiii/CAR-T-Supply-Chain.git
 ```
 
 ```bash
-conda activate cart-doe
+cd CAR-T-Supply-Chain
 ```
 
 ```bash
-pip install highspy gurobipy
+git checkout DOE-main
 ```
 
-The default solver is HiGHS; add `--solver gurobi` to use Gurobi (it needs your full license: the pip license is
-limited to 2,000 variables). Each finished job is cached in `<results folder>/_cache/`; running the same command
-again resumes where it stopped. `--tables-only` rebuilds the tables (and the figure) from the cache.
+(If you cloned it before: `cd CAR-T-Supply-Chain`, then `git checkout DOE-main` and `git pull`.)
+
+```bash
+conda create -n cart -c conda-forge python=3.11 -y
+```
+
+```bash
+conda activate cart
+```
+
+```bash
+pip install -r requirements.txt
+```
+
+**2. Gurobi academic licence.** `pip install gurobipy` comes with a size-limited licence (2,000 variables, 2,000
+constraints); the base case has about 100,000 variables, so a full licence is needed. Register at gurobi.com with your
+university e-mail and request a free academic licence in the User Portal, then follow its instructions to install it
+(the Named-User licence is activated with `grbgetkey` from a university network; the Academic WLS licence is a
+`gurobi.lic` file you download into your home folder). Check it with the command below: it must print no
+"Restricted license" message.
+
+```bash
+python -c "import gurobipy as gp; m = gp.Model(); print(gp.gurobi.version())"
+```
+
+**3. Quick test** (about 30 s; writes to a separate folder that you can delete afterwards):
+
+```bash
+python run_experiments.py --base-case --solver gurobi --reps 2 --arrival-days 20 --max-k 3 --workers 2 --out test_run
+```
+
+**4. (a) Base case**, 3 replications, 1 hour per solve, 4 solves in parallel with 1 thread each:
+
+```bash
+python run_experiments.py --base-case --solver gurobi --reps 3 --time-limit 3600 --workers 4 --threads 1
+```
+
+**5. (b) Sensitivity**, after the base case (it reuses the base-case solves). All four factors:
+
+```bash
+python run_experiments.py --sensitivity --solver gurobi --reps 3 --time-limit 3600 --workers 4 --threads 1
+```
+
+or one factor at a time, smallest first:
+
+```bash
+python run_experiments.py --sensitivity --factors urgent ND --solver gurobi --reps 3 --time-limit 3600 --workers 4 --threads 1
+```
+
+```bash
+python run_experiments.py --sensitivity --factors capacity --solver gurobi --reps 3 --time-limit 3600 --workers 4 --threads 1
+```
+
+```bash
+python run_experiments.py --sensitivity --factors demand --solver gurobi --reps 3 --time-limit 3600 --workers 2 --threads 2
+```
+
+Each command can be stopped (Ctrl+C) and run again: finished solves are kept in `results_experiments/_cache/`. The
+tables and figures are rebuilt at the end of every run; to rebuild them only, add `--tables-only`. With `--sensitivity
+--factors …` the tables cover the factors named. A solve that reaches the time limit is kept with status
+"time limit, feasible" and its MIP gap; `checks.csv` lists it as LOGGED.
+
+**6. Where the results are:** `results_experiments/base_case/` (tables, `figures/fig_base_case.*`,
+`figures/fig_tradeoffs.*`) and `results_experiments/sensitivity/` (tables, `figures/fig_sensitivity_demand.*`,
+`_capacity.*`, `_ND.*`, `_urgent.*`).
+
+**7. How long.** Measured here (cloud machine, 4 cores, HiGHS):
+- Tiny tests: base case (20-day arrivals, 2 replications, k ≤ 3) 23 s; sensitivity (13 configurations, same tiny
+  setting) 4 min.
+- Full base case, HiGHS: Baseline-Earliest about 45 s per replication; PatientAware 32 of 33 two-step solves took
+  13,160 s in total (median 141 s, longest 81 min) and one (replication 1, k = 3) did not finish within 2 hours. With
+  4 workers that is about 2–4 hours.
+- Gurobi was only run on a 4-patient instance (the size the pip licence allows), so its full-size times are not
+  measured; Gurobi is usually much faster than HiGHS on models like these, so expect the base case well under the
+  HiGHS time.
+- Sensitivity: 12 more configurations (36 replications). The 9 at 1,000 per year are about the size of the base case
+  (roughly one base-case run each, fewer k for the smaller gaps); the demand levels have 1.5, 2 and 3 times as many
+  patients and models, and their solve times will grow faster than that. With HiGHS this would take days; with Gurobi
+  run the base case first and scale from its time (`seconds` columns in the tables).
+- Memory: about 2 GB per solve at 1,000 per year (HiGHS); the 3,000-per-year models are about 3 times larger, so use
+  fewer workers (2) for the demand factor on a 16 GB machine.
 
 ## No-holding run (`--no-holding`)
 
