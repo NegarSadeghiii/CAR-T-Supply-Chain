@@ -26,8 +26,8 @@ No holding cost (--no-holding): the same 6 instances as Baseline-Earliest, with 
 Trade-offs (--no-holding --tradeoffs), holding cost removed, 1,000 per year, replications 1-3 (same seeds):
   B. Capacity: the C3 lines scaled in proportion to total lines 14, 16, ..., 30 (largest-remainder rounding, ties to
      the facility listed first); per level and replication ED_cap and Baseline-Earliest.
-  A. C3 (4, 4, 10): PatientAware min cost s.t. E_D <= eps at eps = ED_earliest - k, k = 0, 1, 2, ... while
-     eps >= ED_cap. Turnaround time = delivery day - collection day (the patient's arrival in the 90-day arrival
+  A. C3 (4, 4, 10): PatientAware at eps = ED_earliest - k, k = 0, 1, 2, ... while eps >= ED_cap, in two steps:
+     (1) min cost s.t. E_D <= eps -> C_eps; (2) min total waiting days s.t. cost <= C_eps (1 + 1e-6), E_D <= eps. Turnaround time = delivery day - collection day (the patient's arrival in the 90-day arrival
      process; = TRT), mean and SD across patients, for all, urgent and regular patients.
   Figures (patients saved vs Baseline-Earliest on the x-axis; total lines vs patients lost). Results and figures in
   results_scan90/tradeoffs/.
@@ -573,26 +573,44 @@ def tradeoff_base_job(job):
 
 
 def tradeoff_pa_job(job):
-    """Part A: PatientAware min cost s.t. E_D <= ED_earliest - k on C3."""
+    """Part A: PatientAware on C3 at eps = ED_earliest - k, two steps (the same second step as Baseline-Earliest):
+    (1) min cost s.t. E_D <= eps -> C_eps; (2) min total waiting days s.t. cost <= C_eps (1 + 1e-6) and E_D <= eps."""
     (r, k, eps, cost_e), out_dir, solver, time_limit, threads = job
     t0 = time.time()
     lines = LAYOUTS["C3"]
     seed, pat, d, plans = tradeoff_instance(r, lines)
     inst = pa_name(r, k)
+    label = f"PatientAware k={k}"
     checks = []
     chk = _chk_factory(checks, inst)
     mdl = tradeoff_model(d, plans)
     opt = M.new_solver(solver, time_limit, threads)
-    s = M.solve(opt, mdl, "cost", eps=eps)
-    m, tab = _evaluate(d, plans, mdl, chk, f"PatientAware k={k}", s, eps=eps)
-    row = {"instance": inst, "rep": r, "k": k, "eps": eps, "status": s["status"], "solve (s)": s["solve_s"],
-           "MIP gap": s["mip_gap"]}
-    if m is not None:
-        inc = m["cost"] - cost_e
-        row.update({"E_D": m["E_D"], "cost": m["cost"], "cost increase vs Baseline-Earliest": inc,
-                    "cost increase vs Baseline-Earliest (%)": 100 * inc / cost_e, **turnaround(tab)})
-        chk(f"PatientAware k={k}", "cost >= cost of Baseline-Earliest (within 1e-6 relative)",
-            m["cost"] >= cost_e * (1 - M.TIE_TOL) - 1e-6, f"{m['cost']:,.2f} vs {cost_e:,.2f}")
+    s1 = M.solve(opt, mdl, "cost", eps=eps)
+    row = {"instance": inst, "rep": r, "k": k, "eps": eps,
+           "step 1 (min cost) status": s1["status"], "step 1 (min cost) solve (s)": s1["solve_s"],
+           "step 1 (min cost) MIP gap": s1["mip_gap"]}
+    chk(f"{label} step 1", "solve optimal or logged", True if s1["status"] == "optimal"
+        else f"LOGGED ({s1['status']}, gap {s1['mip_gap']:.2e})" if s1["has_solution"] else f"LOGGED ({s1['status']})")
+    if s1["has_solution"]:
+        C_eps = s1["objective"]
+        cap = C_eps * (1 + M.TIE_TOL)
+        row["C_eps"] = C_eps
+        s2 = M.solve(opt, mdl, "wait", cost_cap=cap, eps=eps)
+        row.update({"step 2 (min waiting) status": s2["status"], "step 2 (min waiting) solve (s)": s2["solve_s"],
+                    "step 2 (min waiting) MIP gap": s2["mip_gap"]})
+        m, tab = _evaluate(d, plans, mdl, chk, label, s2, eps=eps)
+        if m is not None:
+            inc = m["cost"] - cost_e
+            row.update({"E_D": m["E_D"], "cost": m["cost"], "cost increase vs Baseline-Earliest": inc,
+                        "cost increase vs Baseline-Earliest (%)": 100 * inc / cost_e, **turnaround(tab)})
+            chk(label, "step 2 keeps the minimum cost (within 1e-6 relative)", m["cost"] <= cap + 1e-6,
+                f"{m['cost']:,.2f} vs C_eps {C_eps:,.2f}")
+            chk(label, "cost >= cost of Baseline-Earliest (within 1e-6 relative)",
+                m["cost"] >= cost_e * (1 - M.TIE_TOL) - 1e-6, f"{m['cost']:,.2f} vs {cost_e:,.2f}")
+    row["status"] = ("optimal" if row.get("step 1 (min cost) status") == "optimal"
+                     and row.get("step 2 (min waiting) status") == "optimal" else "not optimal (see the solve statuses)")
+    row["solve (s)"] = row["step 1 (min cost) solve (s)"] + row.get("step 2 (min waiting) solve (s)", 0.0)
+    row["MIP gap"] = max(row["step 1 (min cost) MIP gap"], row.get("step 2 (min waiting) MIP gap", 0.0))
     row.update({"seconds": time.time() - t0, "peak_memory_GB": peak_memory_gb()})
     _dump(Path(out_dir) / "_cache" / f"{inst}.pkl", dict(row=row, checks=checks))
 
@@ -688,16 +706,25 @@ def tradeoff_tables(out_dir):
     E.to_csv(out_dir / "baseline_earliest.csv", index=False)
     if len(A):
         A = A.sort_values(["rep", "k"])
-        acols = (["instance", "rep", "k", "eps", "E_D", "cost", "cost increase vs Baseline-Earliest",
-                  "cost increase vs Baseline-Earliest (%)"] + TA_COLS + ["total waiting days", "status", "solve (s)", "MIP gap"])
+        acols = (["instance", "rep", "k", "eps", "E_D", "C_eps", "cost", "cost increase vs Baseline-Earliest",
+                  "cost increase vs Baseline-Earliest (%)"] + TA_COLS + ["total waiting days", "status"]
+                 + [f"step {i} ({n}) {x}" for i, n in ((1, "min cost"), (2, "min waiting")) for x in ("status", "solve (s)", "MIP gap")])
         A = A.reindex(columns=acols + [c for c in A.columns if c not in acols])
         A.to_csv(out_dir / "patientaware_k.csv", index=False)
         for r, a in A.groupby("rep"):
             a = a.dropna(subset=["E_D"])
             e = E[E.rep == r]
             if len(a) and len(e) and a.k.iloc[0] == 0:
-                chk(f"PatientAware r{r:02d}", "k = 0 has the cost of Baseline-Earliest",
-                    abs(a.cost.iloc[0] - e["cost, Baseline-Earliest"].iloc[0]) <= 1e-6 * a.cost.iloc[0])
+                a0, e0 = a.iloc[0], e.iloc[0]
+                chk(f"PatientAware r{r:02d} k=0", "cost = cost of Baseline-Earliest (1e-6 relative)",
+                    abs(a0.cost - e0["cost, Baseline-Earliest"]) <= 1e-6 * a0.cost,
+                    f"{a0.cost:,.2f} vs {e0['cost, Baseline-Earliest']:,.2f}")
+                chk(f"PatientAware r{r:02d} k=0", "total waiting days = Baseline-Earliest",
+                    a0["total waiting days"] == e0["total waiting days"],
+                    f"{a0['total waiting days']} vs {e0['total waiting days']}")
+                for c in TA_COLS:
+                    chk(f"PatientAware r{r:02d} k=0", f"{c} = Baseline-Earliest (1e-9)", abs(a0[c] - e0[c]) <= 1e-9,
+                        f"{a0[c]:.4f} vs {e0[c]:.4f}")
             if len(a) >= 2:
                 chk(f"PatientAware r{r:02d}", "along k cost rises (does not fall)",
                     bool((a.cost.diff().dropna() >= -1e-6 * a.cost.max()).all()))
@@ -736,28 +763,26 @@ def tradeoff_figures(out_dir, A, CS, B):
         kmax = int(A.groupby("rep").k.max().min())            # the largest k reached in every replication
         A = A[A.k <= kmax]
         ks = np.arange(kmax + 1)
-        # 1 cost increase vs k
+        # 1 mean E_D (x) vs mean total cost (y), one point per k, SE both ways
         fig, ax = plt.subplots(figsize=(6.4, 3.8))
-        g = A.groupby("k")["cost increase vs Baseline-Earliest"]
         for r, a in A.groupby("rep"):
-            ax.scatter(a.k, a["cost increase vs Baseline-Earliest"] / 1e3, s=12, color="black", alpha=0.45, zorder=3,
+            ax.scatter(a.E_D, a.cost / 1e6, s=12, color="black", alpha=0.35, zorder=3,
                        label="Replication" if r == A.rep.min() else None)
-        ax.errorbar(ks, g.mean().reindex(ks) / 1e3, yerr=g.apply(sem).reindex(ks) / 1e3, color=blue, marker="o",
-                    capsize=3, linewidth=1.6, zorder=2, label="Mean ± SE")
-        ax.set_xlabel("Patients saved vs Baseline-Earliest")
-        ax.set_ylabel("Cost increase vs Baseline-Earliest\n(thousand USD)")
-        ax.set_xticks(ks)
+        g = A.groupby("k")
+        ax.errorbar(g.E_D.mean().reindex(ks), g.cost.mean().reindex(ks) / 1e6, xerr=g.E_D.apply(sem).reindex(ks),
+                    yerr=g.cost.apply(sem).reindex(ks) / 1e6, color=blue, marker="o", capsize=3, linewidth=1.6, zorder=2,
+                    label=f"PatientAware, k = 0 to {kmax}, mean ± SE")
+        ax.set_xlabel("Patients lost (E_D)")
+        ax.set_ylabel("Total cost (million USD)")
         ax.legend(**LEGEND_OUT)
-        save(fig, fig_dir, "fig_T1_cost_increase_vs_k")
+        save(fig, fig_dir, "fig_T1_cost_vs_ED")
         # 2 turnaround vs k
         fig, ax = plt.subplots(figsize=(6.4, 3.8))
-        E = B[(B["total lines"] == BASE_TOTAL) & B.ED_earliest.notna()]
         for grp, col in (("all", INK_COL), ("urgent", orange), ("regular", blue)):
             c = f"turnaround mean ({grp})"
             g = A.groupby("k")[c]
             ax.errorbar(ks, g.mean().reindex(ks), yerr=g.apply(sem).reindex(ks), color=col, marker="o", capsize=3,
-                        linewidth=1.6, label=f"PatientAware, {grp} patients (mean ± SE)")
-            ax.axhline(E[c].mean(), color=col, linestyle="--", linewidth=1.0, label=f"Baseline-Earliest, {grp} patients")
+                        linewidth=1.6, label=f"{grp.capitalize()} patients, mean ± SE")
         ax.set_xlabel("Patients saved vs Baseline-Earliest")
         ax.set_ylabel("Turnaround time (days)")
         ax.set_xticks(ks)
