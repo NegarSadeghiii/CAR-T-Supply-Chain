@@ -113,10 +113,12 @@ def new_solver(name, time_limit, threads=1):
 
 
 def solve(opt, mdl, objective="cost", cost_cap=None, eps=None):
-    """objective 'cost' or 'ED'; cost_cap / eps switch the side constraints on (None = off)."""
+    """objective: name of an objective component obj_<name> on mdl ('cost', 'ED', or one a script adds);
+    all other objectives are switched off. cost_cap / eps switch the side constraints on (None = off)."""
     from pyomo.contrib.appsi.base import TerminationCondition as TC
-    (mdl.obj_cost.activate, mdl.obj_cost.deactivate)[objective != "cost"]()
-    (mdl.obj_ED.activate, mdl.obj_ED.deactivate)[objective != "ED"]()
+    for o in mdl.component_objects(pyo.Objective):
+        o.deactivate()
+    getattr(mdl, "obj_" + objective).activate()
     for con, par, val in ((mdl.cost_cap, mdl.cost_cap_rhs, cost_cap), (mdl.ED_cap, mdl.eps, eps)):
         if val is None:
             con.deactivate()

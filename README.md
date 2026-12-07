@@ -8,6 +8,7 @@ solved repeatedly from the cheapest solution to the safest one. E_U is reported 
 | Model | What it solves |
 |---|---|
 | `Baseline-MinRisk` | (a) min cost → C\*; (b) min E_D s.t. cost ≤ C\*(1 + 1e-6). Its E_D is `ED_minrisk` |
+| `Baseline-Earliest` | 90-day scan only (`run_scan90.py --earliest`): (a) min cost → C\*; (b) min total waiting days Σ W_p s.t. cost ≤ C\*(1 + 1e-6). No patient state or risk in either step. Its E_D is `ED_earliest` |
 | `ED_cap (diagnostic)` | min E_D subject to capacity only (no cost term) |
 | `PatientAware (eps=…)` | min cost s.t. E_D ≤ ε, for 5 values of ε evenly spaced from `ED_minrisk` down to `ED_cap` |
 
@@ -24,7 +25,7 @@ a level, so that levels can be averaged across instances; in the figures the ste
 | `run_doe.py` | Part 1: full factorial (ND × demand × layout × urgent share, 10 replications) |
 | `run_part2.py` | Part 2: Latin hypercube sample over published ranges |
 | `run_part3.py` | Part 3: scenarios around the base case |
-| `run_scan90.py` | Scan with 90-day arrivals: `ED_cap` and Baseline-MinRisk for C3 and (4, 2, 10), demand 1,000–3,000 |
+| `run_scan90.py` | Scan with 90-day arrivals: `ED_cap` and Baseline-MinRisk for C3 and (4, 2, 10), demand 1,000–3,000; `--earliest` adds Baseline-Earliest at 1,000 per year |
 | `figures.py` | All figures (PNG 300 dpi and PDF, in `figures/`) |
 | `results_doe/` | Part 1 outputs (the 20 patient lists are in `results_doe/instances/`) |
 | `results_part2_pilot/` | Part 2 pilot (`run_part2.py --pilot 20`) |
@@ -195,6 +196,45 @@ Outputs in `results_scan90/`:
 
 The overall load (patients per day × 7 ÷ total lines) is 1.10 (C3) and 1.24 ((4, 2, 10)) at 1,000 per year, and 1.7 or
 more from 1,500 per year.
+
+### Baseline-Earliest (1,000 per year)
+
+- **Model:** (a) min cost → C\*; (b) min total waiting days Σ_p W_p s.t. cost ≤ C\*(1 + 1e-6). W_p = manufacturing
+  start day − arrival day at the facility, the waiting time already in the cost (HC per day). Neither step uses the
+  patient's class, state or risk. `ED_earliest` is the E_D of the resulting plan.
+- **Settings:** 90-day arrivals, demand 1,000 per year, ND 52, 30% urgent; C3 and (4, 2, 10); replications 1–3 with
+  the same seeds as the scan above (the same patients).
+- **Per instance:** `ED_cap`, stage (a), Baseline-MinRisk stage (b) and Baseline-Earliest stage (b) are solved on one
+  model; the two stage (b) solves share C\*.
+- **Gaps:** `ED_minrisk − ED_cap` as % of `ED_minrisk`; `ED_earliest − ED_cap` as % of `ED_earliest`.
+
+```bash
+python run_scan90.py --earliest --workers 3
+```
+
+Outputs in `results_scan90/earliest/`: `earliest.csv` (per replication: the three E_D values, both gaps, total
+waiting days, cost, mean wait by class, status, solve time and MIP gap of each solve) and `checks.csv`.
+
+**Results** (HiGHS, 3 workers, cloud machine): 3 min 29 s wall time, peak memory 0.60 GB. All 24 solves optimal
+(MIP gap 0 up to 1.5e-16); 150 checks PASS, 0 FAIL. `ED_cap` and `ED_minrisk` equal the values of the scan above.
+
+| Layout | Rep | Patients | `ED_cap` | `ED_minrisk` | `ED_earliest` | MinRisk − cap | % | Earliest − cap | % | Waiting days, MinRisk | Waiting days, Earliest |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| C3 (4, 4, 10) | 1 | 260 | 41.851 | 43.829 | 45.732 | 1.978 | 4.5% | 3.881 | 8.5% | 1,172 | 1,172 |
+| | 2 | 242 | 39.206 | 41.760 | 44.149 | 2.554 | 6.1% | 4.943 | 11.2% | 1,210 | 1,210 |
+| | 3 | 262 | 44.924 | 47.557 | 50.905 | 2.633 | 5.5% | 5.981 | 11.7% | 1,690 | 1,690 |
+| (4, 2, 10) | 1 | 260 | 50.567 | 52.497 | 56.739 | 1.930 | 3.7% | 6.172 | 10.9% | 2,542 | 2,542 |
+| | 2 | 242 | 46.691 | 49.047 | 52.833 | 2.356 | 4.8% | 6.141 | 11.6% | 2,344 | 2,344 |
+| | 3 | 262 | 52.768 | 54.698 | 59.308 | 1.930 | 3.5% | 6.540 | 11.0% | 2,833 | 2,833 |
+
+Solve times (s), `ED_cap` / stage (a) / MinRisk (b) / Earliest (b): C3 6.4–6.9 / 3.4–3.9 / 20.4–24.5 / 18.1–23.0;
+(4, 2, 10) 5.3–5.8 / 3.7–4.7 / 20.3–30.1 / 18.3–94.9.
+
+Total waiting days are the same under MinRisk and Earliest in all 6 replications. The cost includes HC = 177.22 per
+waiting day and the cost cap allows C\* × 1e-6 ≈ 3.4–4.1 above C\*, less than one waiting day, so every plan within the
+cap has the same total waiting days here. Stage (b) of Baseline-Earliest therefore does not narrow the minimum-cost
+set, and `ED_earliest` is the E_D of the minimum-cost plan that HiGHS returns; another solver or version may return
+another plan with a different E_D.
 
 ## Figures
 
