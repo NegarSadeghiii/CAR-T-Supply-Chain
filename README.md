@@ -73,7 +73,9 @@ feasible replication has it, so a curve ends at the last k that all its replicat
 | Urgent share | 10%, 20%, 30% | 1.07 |
 
 One figure per factor (`fig_sensitivity_<factor>`): extra cost vs Baseline-Earliest against patients saved, one
-curve per level (mean across replications; the SE is in `curve_data.csv`). `levels.csv` lists for every level the
+curve per level (mean across replications; the SE is in `curve_data.csv`). For every level there is also the
+two-panel trade-off figure (extra cost; turnaround of urgent and regular patients), titled with the level, in
+`sensitivity/figures/tradeoffs/` (e.g. `fig_tradeoffs_demand_1500`, `fig_tradeoffs_ND_36`). `levels.csv` lists for every level the
 layout, load, feasible and infeasible replications, the last k plotted and any k left out.
 
 Outputs: `results_experiments/base_case/` and `results_experiments/sensitivity/`, each with `baseline_earliest.csv`,
@@ -168,7 +170,7 @@ tables and figures are rebuilt at the end of every run; to rebuild them only, ad
 
 **6. Where the results are:** `results_experiments/base_case/` (tables, `figures/fig_base_case.*`,
 `figures/fig_tradeoffs.*`) and `results_experiments/sensitivity/` (tables, `figures/fig_sensitivity_demand.*`,
-`_capacity.*`, `_ND.*`, `_urgent.*`).
+`_capacity.*`, `_ND.*`, `_urgent.*`, and one trade-off figure per level in `figures/tradeoffs/`).
 
 **7. How long.** Measured here (cloud machine, 4 cores, HiGHS):
 - Tiny tests: base case (20-day arrivals, 2 replications, k ≤ 3) 23 s; sensitivity (13 configurations, same tiny

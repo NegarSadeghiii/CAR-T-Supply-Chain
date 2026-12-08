@@ -23,7 +23,8 @@ feasible replication has it, so every point of a curve averages over the same re
                  capacity 1,000 per year, C3 scaled to 14, 18, 22, 26, 30 total lines (largest remainder)
                  ND       36, 41, 52, 63 days
                  urgent   10%, 20%, 30%
-               One figure per factor: extra cost vs patients saved, one curve per level. In <out>/sensitivity/.
+               One figure per factor: extra cost vs patients saved, one curve per level; and the two-panel
+               trade-off figure for every level (<out>/sensitivity/figures/tradeoffs/). In <out>/sensitivity/.
 All solves are cached in <out>/_cache/ (shared by both runs); rerunning the same command resumes.
 
 Usage
@@ -392,12 +393,10 @@ SOLID = dict(color=TEAL, marker="o", linestyle="-", markersize=5, capsize=3, lin
 DASHED = dict(color=PURPLE, marker="s", linestyle="--", markersize=5, capsize=3, linewidth=1.6)
 
 
-def base_figures(out, F, cfg, det, key, E):
+def tradeoff_figure(fig_dir, F, title, name):
+    """Two panels against patients saved: (a) extra cost, (b) mean turnaround of urgent and regular patients."""
     plt = _plt()
-    fig_dir = out / "figures"
-    title = f"{cfg['demand']} patients/year"
     ks = list(F.k)
-    # two-panel trade-off figure
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4))
     ax1.errorbar(F.k, F["extra cost (USD), mean"], yerr=F["extra cost (USD), SE"], label="PatientAware", **SOLID)
     ax1.set_ylabel("Extra cost vs Baseline (USD)")
@@ -413,7 +412,28 @@ def base_figures(out, F, cfg, det, key, E):
         ax.legend(loc="upper right")
     fig.suptitle(title, fontweight="bold", fontsize=13)
     fig.tight_layout()
-    _save(plt, fig, fig_dir, "fig_tradeoffs")
+    _save(plt, fig, fig_dir, name)
+
+
+def level_title(factor, cfg):
+    """Title of a level's trade-off figure: the demand, plus the level of the other factors."""
+    t = f"{cfg['demand']} patients/year"
+    lines = f"({', '.join(map(str, cfg['lines']))})"
+    return {"demand": f"{t}, {sum(cfg['lines'])} lines {lines}", "capacity": f"{t}, {sum(cfg['lines'])} lines {lines}",
+            "ND": f"{t}, ND {cfg['ND']} days", "urgent": f"{t}, {round(100 * cfg['share'])}% urgent"}[factor]
+
+
+def level_name(factor, cfg):
+    return {"demand": f"fig_tradeoffs_demand_{cfg['demand']}", "capacity": f"fig_tradeoffs_capacity_{sum(cfg['lines'])}lines",
+            "ND": f"fig_tradeoffs_ND_{cfg['ND']}", "urgent": f"fig_tradeoffs_urgent_{round(100 * cfg['share'])}"}[factor]
+
+
+def base_figures(out, F, cfg, det, key, E):
+    plt = _plt()
+    fig_dir = out / "figures"
+    title = f"{cfg['demand']} patients/year"
+    ks = list(F.k)
+    tradeoff_figure(fig_dir, F, title, "fig_tradeoffs")
     # four-panel figure
     fig, axs = plt.subplots(2, 2, figsize=(11, 7.5))
     (a, b), (c, dd) = axs
@@ -543,6 +563,8 @@ def report_sensitivity(out_dir, args, factors):
             if len(F):
                 curves_all.append(F.assign(factor=f, level=i, label=level_label(f, c), config=key))
             curves.append((level_label(f, c), F, len(feas), len(e)))
+            if len(F):
+                tradeoff_figure(out / "figures" / "tradeoffs", F, level_title(f, c), level_name(f, c))
         sensitivity_figure(out, f, title, curves)
     L = pd.DataFrame(levels)
     L.to_csv(out / "levels.csv", index=False)
