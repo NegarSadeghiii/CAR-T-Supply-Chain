@@ -19,11 +19,10 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import pyomo.environ as pyo
 
 import instances as I
 import model as M
-from run_scan90 import _chk_factory, _dump, _load, peak_memory_gb, run_jobs
+from common import _chk_factory, _dump, _load, peak_memory_gb, run_jobs
 
 ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "results_maxrisk_test"
@@ -40,15 +39,13 @@ def job(j):
     seed = SEED0 + DEMAND + r
     pat = I.generate_poisson(ARRIVAL_DAYS, I.daily_rates(ARRIVAL_DAYS, DEMAND), SHARE, seed)
     d = I.make_data_continuous(pat, ND, LINES)
-    plans = M.enumerate_plans(d, holding=True)
+    plans = M.enumerate_plans(d)                    # holding cost 177.22 USD per day
     inst = name_of(r)
     checks = []
     chk = _chk_factory(checks, inst)
     row = {"instance": inst, "rep": r, "seed": seed, "solver": solver, "N": len(pat),
            "n_urgent": int((pat["class"] == "U").sum()), "NT": d["NT"], "n_plans": len(plans), "HC": d["HC"]}
     mdl = M.build_model(d, plans)
-    mdl.obj_EDmax = pyo.Objective(expr=mdl.ED, sense=pyo.maximize)
-    mdl.obj_EDmax.deactivate()
     opt = M.new_solver(solver, time_limit, threads)
 
     def run(label, objective, **kw):

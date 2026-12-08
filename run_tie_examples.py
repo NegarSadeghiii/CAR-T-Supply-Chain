@@ -17,7 +17,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import pyomo.environ as pyo
 
 import instances as I
 import model as M
@@ -115,10 +114,8 @@ def main():
     OUT.mkdir(exist_ok=True)
     pat = I.generate_poisson(90, I.daily_rates(90, 1000), 0.30, SEED)
     d = I.make_data_continuous(pat, 52, (4, 4, 10))
-    plans = M.enumerate_plans(d, holding=True)
+    plans = M.enumerate_plans(d)                    # holding cost 177.22 USD per day
     mdl = M.build_model(d, plans)
-    mdl.obj_EDmax = pyo.Objective(expr=mdl.ED, sense=pyo.maximize)
-    mdl.obj_EDmax.deactivate()
     opt = M.new_solver("highs", TIME_LIMIT, 0)
     log = []
 

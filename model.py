@@ -4,10 +4,10 @@ Variable X[p, k] = 1 if patient p uses plan k = (m, j1, j2, t): facility m, outb
 manufacturing start day t. Precomputed for every admissible plan (t >= arrival, TRT <= ND, delivery <= NT):
     arrival = a_p + T_LS + TT1,  wait = t - arrival,  delivery = t + T_MFE + T_QC + TT2
     cost = CVM + TT1*U1 + TT2*U2 + HC*wait,  riskD / riskU = pi[g_p, delivery - a_p, D / U]
-    (enumerate_plans(d, holding=False) drops HC*wait: cost = manufacturing + transport, for every model built on it)
+    HC is the holding cost per waiting day: the workbook value (177.22 USD) unless enumerate_plans(d, hc=...) sets another.
 Constraints: one plan per patient (C9); time-indexed capacity (C10).
-Objectives obj_cost and obj_ED; a script may add more (run_scan90.py adds obj_wait = total waiting days) and
-select any of them by name in solve(). Side constraints: cost <= cost cap; E_D = sum riskD*X <= epsilon.
+Objectives obj_cost (min cost), obj_ED (min E_D) and obj_EDmax (max E_D); solve() selects one by name.
+Side constraints: cost <= cost cap; E_D = sum riskD*X <= epsilon.
 E_U = sum riskU*X is reported, never optimised.
 """
 import itertools
@@ -36,10 +36,10 @@ def leg_days(d, c, m, h, j1, j2):
             d["TT2"][m, h, j2] + d.get("DELAY2", {}).get((m, h), 0))
 
 
-def enumerate_plans(d, holding=True):
-    """holding=False removes the holding cost HC*wait from every plan cost (manufacturing + transport only)."""
+def enumerate_plans(d, hc=None):
+    """All admissible plans. hc: holding cost per waiting day (default d["HC"], the workbook's 177.22 USD)."""
     plans = {}
-    hc = d["HC"] if holding else 0.0
+    hc = d["HC"] if hc is None else float(hc)
     for p in d["P"]:
         c, h, a, g = d["SITE"][p], d["HOSP"][p], d["A"][p], d["G"][p]
         for m, j1, j2 in itertools.product(d["M"], d["J"], d["J"]):
@@ -79,6 +79,8 @@ def build_model(d, plans):
     mdl.obj_cost = pyo.Objective(expr=mdl.cost, sense=pyo.minimize)
     mdl.obj_ED = pyo.Objective(expr=mdl.ED, sense=pyo.minimize)
     mdl.obj_ED.deactivate()
+    mdl.obj_EDmax = pyo.Objective(expr=mdl.ED, sense=pyo.maximize)       # worst-case tie-break
+    mdl.obj_EDmax.deactivate()
     mdl.cost_cap_rhs = pyo.Param(mutable=True, initialize=0.0)
     mdl.cost_cap = pyo.Constraint(expr=mdl.cost <= mdl.cost_cap_rhs)
     mdl.cost_cap.deactivate()
@@ -116,7 +118,7 @@ def new_solver(name, time_limit, threads=1):
 
 
 def solve(opt, mdl, objective="cost", cost_cap=None, eps=None):
-    """objective: name of an objective component obj_<name> on mdl ('cost', 'ED', or one a script adds);
+    """objective: name of an objective component obj_<name> on mdl ('cost', 'ED', 'EDmax');
     all other objectives are switched off. cost_cap / eps switch the side constraints on (None = off)."""
     from pyomo.contrib.appsi.base import TerminationCondition as TC
     for o in mdl.component_objects(pyo.Objective):
