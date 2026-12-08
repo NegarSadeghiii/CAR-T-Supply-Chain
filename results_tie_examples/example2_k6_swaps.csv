@@ -1,0 +1,4 @@
+patient 1,class 1,patient 2,class 2,facility,start days (C),start days (D),waiting days (C),waiting days (D),pair cost (C) (USD),pair cost (D) (USD),pair r^D (C),pair r^D (D),pair cost difference (USD),pair r^D difference
+p233,R,p256,R,Los Angeles,"95, 97","97, 95","9, 4","11, 2",34093.86,34093.86,0.23332748371771653,0.23371940331112231,0.0,0.0003919195934057873
+p233,R,p244,R,Los Angeles,"95, 97","97, 95","9, 9","11, 7",29701.96,29701.96,0.23884829633527316,0.23913285908394816,0.0,0.0002845627486749991
+p171,R,p175,R,Los Angeles,"70, 69","69, 70","6, 1","5, 2",31704.54,31704.54,0.2058859797194308,0.2059998955417648,0.0,0.00011391582233399866

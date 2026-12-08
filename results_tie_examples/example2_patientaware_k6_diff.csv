@@ -1,0 +1,64 @@
+patient,class,arrival day (collection),"facility, C","outbound, C","return, C","arrival at facility, C","start day, C","waiting days, C","delivery day, C","plan cost (USD), C","r^D, C","facility, D","outbound, D","return, D","arrival at facility, D","start day, D","waiting days, D","delivery day, D","plan cost (USD), D","r^D, D"
+p106,regular,39,Philadelphia,j2 (slow),j2 (slow),41,42,1,57,11717.22,0.07411827720997739,Philadelphia,j2 (slow),j2 (slow),41,47,6,62,12603.32,0.10023626197330246
+p113,regular,41,Philadelphia,j2 (slow),j2 (slow),43,47,4,62,12248.88,0.08958863790742337,Houston,j2 (slow),j2 (slow),44,48,4,64,15420.88,0.10023626197330246
+p125,urgent,46,Philadelphia,j2 (slow),j2 (slow),48,48,0,63,11540.0,0.29067823381935404,Philadelphia,j2 (slow),j2 (slow),48,49,1,64,11717.22,0.30486466914296695
+p127,urgent,46,Philadelphia,j2 (slow),j2 (slow),48,49,1,64,12549.22,0.30486466914296695,Philadelphia,j2 (slow),j2 (slow),48,48,0,63,12372.0,0.29067823381935404
+p136,regular,48,Philadelphia,j2 (slow),j2 (slow),50,56,6,71,12603.32,0.10023626197330246,Los Angeles,j2 (slow),j2 (slow),53,53,0,71,18924.0,0.10023626197330246
+p148,regular,53,Philadelphia,j2 (slow),j2 (slow),55,62,7,77,12780.54,0.10564971774612832,Los Angeles,j2 (slow),j2 (slow),58,59,1,77,19101.22,0.10564971774612832
+p167,regular,61,Philadelphia,j2 (slow),j2 (slow),63,70,7,85,12780.54,0.10564971774612832,Houston,j2 (slow),j2 (slow),64,69,5,85,15598.1,0.10564971774612832
+p212,regular,74,Philadelphia,j2 (slow),j2 (slow),76,96,20,111,15084.4,0.17996802508697365,Philadelphia,j2 (slow),j2 (slow),76,98,22,113,15438.84,0.1918355648437817
+p214,regular,74,Philadelphia,j2 (slow),j2 (slow),76,98,22,113,15438.84,0.1918355648437817,Philadelphia,j2 (slow),j2 (slow),76,96,20,111,15084.4,0.17996802508697365
+p236,regular,84,Philadelphia,j2 (slow),j2 (slow),86,103,17,118,14552.74,0.16232161675513262,Philadelphia,j2 (slow),j2 (slow),86,101,15,116,14198.3,0.15068781507676796
+p239,regular,84,Philadelphia,j2 (slow),j2 (slow),86,101,15,116,14198.3,0.15068781507676796,Philadelphia,j2 (slow),j2 (slow),86,105,19,120,14907.18,0.17406297504461077
+p245,regular,86,Philadelphia,j2 (slow),j2 (slow),88,105,17,120,14552.74,0.16232161675513262,Philadelphia,j2 (slow),j2 (slow),88,103,15,118,14198.3,0.15068781507676796
+p80,regular,30,Houston,j2 (slow),j2 (slow),33,33,0,49,14712.0,0.07920338629767736,Houston,j2 (slow),j2 (slow),33,34,1,50,14889.22,0.08436141603340863
+p81,regular,30,Houston,j2 (slow),j2 (slow),33,34,1,50,14889.22,0.08436141603340863,Houston,j2 (slow),j2 (slow),33,33,0,49,14712.0,0.07920338629767736
+p100,regular,37,Houston,j2 (slow),j2 (slow),40,40,0,56,14712.0,0.07920338629767736,Philadelphia,j2 (slow),j2 (slow),39,42,3,57,12071.66,0.08436141603340863
+p118,regular,43,Houston,j2 (slow),j2 (slow),46,48,2,64,15066.44,0.08958863790742337,Los Angeles,j2 (slow),j2 (slow),48,48,0,66,18924.0,0.10023626197330246
+p166,regular,60,Houston,j2 (slow),j2 (slow),63,69,6,85,15775.32,0.11111846805033786,Philadelphia,j2 (slow),j2 (slow),62,70,8,85,12957.76,0.11111846805033786
+p182,regular,65,Houston,j2 (slow),j2 (slow),68,78,10,94,16484.2,0.13348314133781986,Houston,j2 (slow),j2 (slow),68,76,8,92,16129.76,0.12220901566737867
+p183,regular,65,Houston,j2 (slow),j2 (slow),68,76,8,92,16129.76,0.12220901566737867,Houston,j2 (slow),j2 (slow),68,78,10,94,16484.2,0.13348314133781986
+p190,regular,68,Houston,j2 (slow),j2 (slow),70,83,13,98,13843.86,0.1391816939761176,Houston,j2 (slow),j2 (slow),70,85,15,100,14198.3,0.15068781507676796
+p191,regular,68,Houston,j2 (slow),j2 (slow),70,85,15,100,14198.3,0.15068781507676796,Houston,j2 (slow),j2 (slow),70,87,17,102,14552.74,0.16232161675513262
+p197,regular,69,Houston,j2 (slow),j2 (slow),72,87,15,103,17370.3,0.16232161675513262,Houston,j2 (slow),j2 (slow),72,83,11,99,16661.42,0.1391816939761176
+p76,urgent,28,Los Angeles,j2 (slow),j2 (slow),30,31,1,46,12549.22,0.30486466914296695,Los Angeles,j2 (slow),j2 (slow),30,30,0,45,12372.0,0.29067823381935404
+p77,urgent,28,Los Angeles,j2 (slow),j2 (slow),30,30,0,45,12372.0,0.29067823381935404,Los Angeles,j2 (slow),j2 (slow),30,31,1,46,12549.22,0.30486466914296695
+p88,regular,33,Los Angeles,j2 (slow),j2 (slow),36,37,1,53,14421.22,0.08436141603340863,Los Angeles,j2 (slow),j2 (slow),36,38,2,54,14598.44,0.08958863790742337
+p90,regular,33,Los Angeles,j2 (slow),j2 (slow),35,38,3,53,12071.66,0.08436141603340863,Los Angeles,j2 (slow),j2 (slow),35,37,2,52,11894.44,0.07920338629767736
+p97,regular,36,Los Angeles,j2 (slow),j2 (slow),41,41,0,59,18924.0,0.10023626197330246,Houston,j2 (slow),j2 (slow),39,40,1,56,14889.22,0.08436141603340863
+p102,urgent,38,Los Angeles,j2 (slow),j2 (slow),40,41,1,56,11717.22,0.30486466914296695,Los Angeles,j2 (slow),j2 (slow),40,40,0,55,11540.0,0.29067823381935404
+p103,regular,38,Los Angeles,j2 (slow),j2 (slow),40,43,3,58,12903.66,0.08436141603340863,Los Angeles,j2 (slow),j2 (slow),40,41,1,56,12549.22,0.07411827720997739
+p104,urgent,38,Los Angeles,j2 (slow),j2 (slow),40,40,0,55,11540.0,0.29067823381935404,Los Angeles,j2 (slow),j2 (slow),40,41,1,56,11717.22,0.30486466914296695
+p108,regular,39,Los Angeles,j2 (slow),j2 (slow),41,46,5,61,13258.1,0.09488142749142695,Los Angeles,j2 (slow),j2 (slow),41,43,2,58,12726.44,0.07920338629767736
+p110,regular,40,Los Angeles,j2 (slow),j2 (slow),42,48,6,63,13435.32,0.10023626197330246,Los Angeles,j2 (slow),j2 (slow),42,46,4,61,13080.88,0.08958863790742337
+p134,regular,48,Los Angeles,j2 (slow),j2 (slow),53,53,0,71,18924.0,0.10023626197330246,Philadelphia,j2 (slow),j2 (slow),50,56,6,71,12603.32,0.10023626197330246
+p137,regular,50,Los Angeles,j2 (slow),j2 (slow),52,59,7,74,12780.54,0.10564971774612832,Los Angeles,j2 (slow),j2 (slow),52,61,9,76,13134.98,0.11663928066789449
+p146,regular,53,Los Angeles,j2 (slow),j2 (slow),58,60,2,78,19278.44,0.11111846805033786,Philadelphia,j2 (slow),j2 (slow),55,62,7,77,12780.54,0.10564971774612832
+p147,regular,53,Los Angeles,j2 (slow),j1 (fast),56,62,6,77,16035.32,0.10564971774612832,Los Angeles,j2 (slow),j2 (slow),56,62,6,78,15307.32,0.11111846805033786
+p149,regular,53,Los Angeles,j2 (slow),j2 (slow),56,62,6,78,15307.32,0.11111846805033786,Los Angeles,j2 (slow),j1 (fast),56,62,6,77,16035.32,0.10564971774612832
+p150,regular,54,Los Angeles,j2 (slow),j2 (slow),59,61,2,79,19278.44,0.11111846805033786,Los Angeles,j2 (slow),j2 (slow),59,60,1,78,19101.22,0.10564971774612832
+p153,regular,55,Los Angeles,j2 (slow),j2 (slow),57,67,10,82,14144.2,0.12220901566737867,Los Angeles,j2 (slow),j2 (slow),57,66,9,81,13966.98,0.11663928066789449
+p154,regular,55,Los Angeles,j2 (slow),j2 (slow),57,66,9,81,13134.98,0.11663928066789449,Los Angeles,j2 (slow),j2 (slow),57,67,10,82,13312.2,0.12220901566737867
+p163,regular,59,Los Angeles,j2 (slow),j2 (slow),61,69,8,84,13789.76,0.11111846805033786,Los Angeles,j2 (slow),j2 (slow),61,68,7,83,13612.54,0.10564971774612832
+p164,regular,59,Los Angeles,j2 (slow),j2 (slow),61,68,7,83,12780.54,0.10564971774612832,Los Angeles,j2 (slow),j2 (slow),61,69,8,84,12957.76,0.11111846805033786
+p171,regular,62,Los Angeles,j2 (slow),j2 (slow),64,70,6,85,12603.32,0.10023626197330246,Los Angeles,j2 (slow),j2 (slow),64,69,5,84,12426.1,0.09488142749142695
+p175,regular,63,Los Angeles,j2 (slow),j2 (slow),68,69,1,87,19101.22,0.10564971774612832,Los Angeles,j2 (slow),j2 (slow),68,70,2,88,19278.44,0.11111846805033786
+p179,regular,64,Los Angeles,j2 (slow),j2 (slow),66,75,9,90,13134.98,0.11663928066789449,Los Angeles,j2 (slow),j2 (slow),66,76,10,91,13312.2,0.12220901566737867
+p181,regular,65,Los Angeles,j2 (slow),j2 (slow),67,76,9,91,13134.98,0.11663928066789449,Los Angeles,j2 (slow),j2 (slow),67,78,11,93,13489.42,0.12782462319890622
+p187,regular,67,Los Angeles,j2 (slow),j2 (slow),71,78,7,95,18058.54,0.12782462319890622,Los Angeles,j2 (slow),j2 (slow),71,76,5,93,17704.1,0.11663928066789449
+p189,regular,67,Los Angeles,j2 (slow),j2 (slow),72,76,4,94,19632.88,0.12220901566737867,Los Angeles,j2 (slow),j2 (slow),72,75,3,93,19455.66,0.11663928066789449
+p213,regular,74,Los Angeles,j2 (slow),j2 (slow),76,89,13,104,14675.86,0.1391816939761176,Los Angeles,j2 (slow),j2 (slow),76,90,14,105,14853.08,0.1449174887606037
+p216,regular,75,Los Angeles,j2 (slow),j2 (slow),77,90,13,105,13843.86,0.1391816939761176,Los Angeles,j2 (slow),j2 (slow),77,89,12,104,13666.64,0.13348314133781986
+p223,regular,78,Los Angeles,j2 (slow),j2 (slow),80,91,11,106,14321.42,0.12782462319890622,Los Angeles,j2 (slow),j2 (slow),80,90,10,105,14144.2,0.12220901566737867
+p224,regular,78,Los Angeles,j2 (slow),j2 (slow),80,90,10,105,13312.2,0.12220901566737867,Los Angeles,j2 (slow),j2 (slow),80,96,16,111,14375.52,0.15649004207742104
+p227,urgent,78,Los Angeles,j2 (slow),j2 (slow),80,82,2,97,11894.44,0.3187673757601076,Los Angeles,j2 (slow),j2 (slow),80,81,1,96,11717.22,0.30486466914296695
+p228,urgent,78,Los Angeles,j2 (slow),j1 (fast),81,81,0,96,14972.0,0.30486466914296695,Los Angeles,j2 (slow),j1 (fast),81,82,1,97,15149.22,0.3187673757601076
+p233,regular,83,Los Angeles,j2 (slow),j1 (fast),86,95,9,110,16566.98,0.12220901566737867,Los Angeles,j2 (slow),j1 (fast),86,97,11,112,16921.42,0.13348314133781986
+p234,regular,83,Los Angeles,j2 (slow),j2 (slow),87,94,7,111,18058.54,0.12782462319890622,Los Angeles,j2 (slow),j2 (slow),87,91,4,108,17526.88,0.11111846805033786
+p240,regular,85,Los Angeles,j2 (slow),j2 (slow),87,95,8,110,12957.76,0.11111846805033786,Los Angeles,j2 (slow),j2 (slow),87,94,7,109,12780.54,0.10564971774612832
+p244,regular,86,Los Angeles,j2 (slow),j2 (slow),88,97,9,112,13134.98,0.11663928066789449,Los Angeles,j2 (slow),j2 (slow),88,95,7,110,12780.54,0.10564971774612832
+p247,regular,86,Los Angeles,j2 (slow),j2 (slow),88,96,8,111,12957.76,0.11111846805033786,Los Angeles,j2 (slow),j2 (slow),88,97,9,112,13134.98,0.11663928066789449
+p252,regular,89,Los Angeles,j2 (slow),j2 (slow),91,99,8,114,12957.76,0.11111846805033786,Los Angeles,j2 (slow),j2 (slow),91,97,6,112,12603.32,0.10023626197330246
+p255,regular,89,Los Angeles,j2 (slow),j2 (slow),91,97,6,112,13435.32,0.10023626197330246,Los Angeles,j2 (slow),j2 (slow),91,98,7,113,13612.54,0.10564971774612832
+p256,regular,89,Los Angeles,j2 (slow),j2 (slow),93,97,4,114,17526.88,0.11111846805033786,Los Angeles,j2 (slow),j2 (slow),93,95,2,112,17172.44,0.10023626197330246
+p258,regular,90,Los Angeles,j2 (slow),j2 (slow),93,98,5,114,15130.1,0.10564971774612832,Los Angeles,j2 (slow),j2 (slow),93,99,6,115,15307.32,0.11111846805033786
