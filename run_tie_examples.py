@@ -9,8 +9,10 @@ Outputs in results_tie_examples/: totals.csv, example1_baseline_diff.csv, exampl
 example*_swaps.csv and summary.md.
 
 Usage
-  python run_tie_examples.py
+  python run_tie_examples.py              # k = 3: all files above
+  python run_tie_examples.py --k 6        # Example 2 at k = 6 only: *_k6 files and summary_k6.md (k = 3 files untouched)
 """
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -106,6 +108,10 @@ def fmt(v):
 
 
 def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--k", type=int, default=3, help="PatientAware level: eps = E_D(plan B) - k (default 3)")
+    k = ap.parse_args().k
+    sfx = "" if k == 3 else f"_k{k}"
     OUT.mkdir(exist_ok=True)
     pat = I.generate_poisson(90, I.daily_rates(90, 1000), 0.30, SEED)
     d = I.make_data_continuous(pat, 52, (4, 4, 10))
@@ -129,7 +135,7 @@ def main():
     A = plan_frame(d, plans, mdl)
     solve("Example 1 plan B: max E_D, cost <= C*(1+1e-6)", "EDmax", cost_cap=C * (1 + M.TIE_TOL))
     B = plan_frame(d, plans, mdl)
-    eps = B.riskD.sum() - 3
+    eps = B.riskD.sum() - k
     Ce = solve("Example 2 step 1: min cost, E_D <= eps -> C_eps", "cost", eps=eps)["objective"]
     solve("Example 2 plan C: min E_D, cost <= C_eps(1+1e-6), E_D <= eps", "ED", cost_cap=Ce * (1 + M.TIE_TOL), eps=eps)
     Cp = plan_frame(d, plans, mdl)
@@ -137,16 +143,18 @@ def main():
     Dp = plan_frame(d, plans, mdl)
 
     T = pd.DataFrame([totals("A (Baseline, min E_D)", A), totals("B (Baseline, max E_D)", B),
-                      totals("C (PatientAware k=3, min E_D)", Cp, eps), totals("D (PatientAware k=3, max E_D)", Dp, eps)])
-    T.to_csv(OUT / "totals.csv", index=False)
-    pd.DataFrame(log).to_csv(OUT / "solves.csv", index=False)
+                      totals(f"C (PatientAware k={k}, min E_D)", Cp, eps), totals(f"D (PatientAware k={k}, max E_D)", Dp, eps)])
+    T["C_eps - C* (USD)"] = [np.nan, np.nan, Ce - C, Ce - C]
+    T.to_csv(OUT / f"totals{sfx}.csv", index=False)
+    pd.DataFrame(log).to_csv(OUT / f"solves{sfx}.csv", index=False)
     d1, d2 = diff_table(A, B, "A", "B"), diff_table(Cp, Dp, "C", "D")
-    d1.to_csv(OUT / "example1_baseline_diff.csv", index=False)
-    d2.to_csv(OUT / "example2_patientaware_diff.csv", index=False)
     s1, n1 = swaps(A, B, "A", "B")
     s2, n2 = swaps(Cp, Dp, "C", "D")
-    s1.to_csv(OUT / "example1_swaps.csv", index=False)
-    s2.to_csv(OUT / "example2_swaps.csv", index=False)
+    if not sfx:
+        d1.to_csv(OUT / "example1_baseline_diff.csv", index=False)
+        s1.to_csv(OUT / "example1_swaps.csv", index=False)
+    d2.to_csv(OUT / f"example2_patientaware{sfx}_diff.csv" if sfx else OUT / "example2_patientaware_diff.csv", index=False)
+    s2.to_csv(OUT / f"example2{sfx}_swaps.csv", index=False)
 
     def block(title, P, Q, a, b, D, S, nS, extra=""):
         tp, tq = totals(a, P), totals(b, Q)
@@ -175,13 +183,21 @@ def main():
           f"({len(pat)} patients, seed {SEED}); holding cost {d['HC']:.2f} USD per waiting day in the cost; HiGHS, all "
           f"solves optimal (`solves.csv`). Costs are recomputed from the chosen plans (manufacturing CVM, transport "
           f"TT × U on both legs, holding HC × waiting days).", ""]
-    md += block("Example 1: Baseline, plan A (min E_D) vs plan B (max E_D), cost ≤ C*(1 + 1e-6)", A, B, "A", "B", d1, s1, n1,
-                f"C* = {C:,.2f} USD.\n")
-    md += block("Example 2: PatientAware k = 3, plan C (min E_D) vs plan D (max E_D), cost ≤ C_ε(1 + 1e-6), E_D ≤ ε", Cp, Dp,
-                "C", "D", d2, s2, n2, f"ε = E_D(B) − 3 = {eps:.4f}; C_ε = {Ce:,.2f} USD.\n")
-    md += ["Files: `totals.csv`, `solves.csv`, `example1_baseline_diff.csv`, `example2_patientaware_diff.csv`, "
-           "`example1_swaps.csv`, `example2_swaps.csv`."]
-    (OUT / "summary.md").write_text("\n".join(md) + "\n")
+    if not sfx:
+        md += block("Example 1: Baseline, plan A (min E_D) vs plan B (max E_D), cost ≤ C*(1 + 1e-6)", A, B, "A", "B", d1, s1, n1,
+                    f"C* = {C:,.2f} USD.\n")
+    else:
+        md += [f"Example 1 (Baseline, see `summary.md`) is re-solved only for its reference values: C* = {C:,.2f} USD, "
+               f"E_D of plan A (min E_D) = {A.riskD.sum():.4f}, E_D of plan B (max E_D) = {B.riskD.sum():.4f}.", ""]
+    md += block(f"Example 2: PatientAware k = {k}, plan C (min E_D) vs plan D (max E_D), cost ≤ C_ε(1 + 1e-6), E_D ≤ ε", Cp, Dp,
+                "C", "D", d2, s2, n2, f"ε = E_D(B) − {k} = {eps:.4f}; C_ε = {Ce:,.2f} USD; C_ε − C* = {Ce - C:,.2f} USD "
+                f"({100 * (Ce - C) / C:.3f}% of C*).\n")
+    if not sfx:
+        md += ["Files: `totals.csv`, `solves.csv`, `example1_baseline_diff.csv`, `example2_patientaware_diff.csv`, "
+               "`example1_swaps.csv`, `example2_swaps.csv`."]
+    else:
+        md += [f"Files: `totals{sfx}.csv`, `solves{sfx}.csv`, `example2_patientaware{sfx}_diff.csv`, `example2{sfx}_swaps.csv`."]
+    (OUT / f"summary{sfx}.md").write_text("\n".join(md) + "\n")
     print(T.to_string(index=False, float_format=lambda x: f"{x:,.4f}"))
     print(f"example 1: {len(d1)} patients differ, {n1} swap pairs; example 2: {len(d2)} patients differ, {n2} swap pairs")
 
