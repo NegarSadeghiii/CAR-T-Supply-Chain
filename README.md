@@ -30,7 +30,9 @@ transition probabilities of the workbook; horizon = last collection day + ND + 2
 | `instances.py` | Network data (read from `CART_instance_30patients_cap4.xlsx`); Poisson arrivals; model data |
 | `run_experiments.py` | `--base-case` and `--sensitivity` runs (the full experiments), tables and figures |
 | `run_scan90.py` | `--no-holding` and `--tradeoffs` runs (earlier runs); also the shared job runner and checks |
+| `run_maxrisk_test.py` | Quick test: Baseline-MinRisk and Baseline-MaxRisk with the holding cost in the objective |
 | `requirements.txt` | Python packages |
+| `results_maxrisk_test/` | MaxRisk test (HiGHS) |
 | `results_scan90/no_holding/` | No-holding run (HiGHS) |
 | `results_scan90/tradeoffs/` | Trade-off run and figure (HiGHS; replication 1, k = 3 missing) |
 | `results_experiments/` | Created by `run_experiments.py` (not in the repository until you run it) |
@@ -187,6 +189,28 @@ tables and figures are rebuilt at the end of every run; to rebuild them only, ad
   run the base case first and scale from its time (`seconds` columns in the tables).
 - Memory: about 2 GB per solve at 1,000 per year (HiGHS); the 3,000-per-year models are about 3 times larger, so use
   fewer workers (2) for the demand factor on a 16 GB machine.
+
+## MaxRisk test, holding cost in the objective (`run_maxrisk_test.py`)
+
+Quick test of the top of the baseline range. Holding cost back in the cost (HC = 177.22 USD per waiting day); C3
+(4, 4, 10), 1,000 per year, 90-day arrivals, ND 52, 30% urgent, replications 1–3 (same seeds). Per replication:
+`ED_cap`; step 1 min cost → C\* (shared); Baseline-MinRisk step 2 min E_D s.t. cost ≤ C\*(1 + 1e-6); Baseline-MaxRisk
+step 2 max E_D s.t. the same cost cap. Results in `results_maxrisk_test/` (`maxrisk.csv`, `checks.csv`).
+
+```bash
+python run_maxrisk_test.py --solver gurobi --workers 3 --time-limit 3600
+```
+
+**Results: HiGHS** (Gurobi could not be used here: the only licence in this environment is size-limited; on your
+machine the command above uses Gurobi and writes the same files). 61 s wall time with 3 workers; all 12 solves optimal
+(MIP gap 0 up to 1.5e-16); 81 checks PASS. `ED_cap` and `ED_minrisk` equal the earlier 90-day scan. Mean wait in days;
+solve time `ED_cap` / step 1 / MinRisk step 2 / MaxRisk step 2.
+
+| Rep | Patients | `ED_cap` | `ED_minrisk` | `ED_maxrisk` | MinRisk − cap | MaxRisk − cap | Wait urgent / regular, MinRisk | Wait urgent / regular, MaxRisk | Solve (s) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 260 | 41.851 | 43.829 | 48.434 | 1.978 (4.5%) | 6.583 (13.6%) | 0.38 / 6.27 | 11.14 / 1.66 | 5.5 / 3.7 / 22.3 / 18.8 |
+| 2 | 242 | 39.206 | 41.760 | 47.732 | 2.554 (6.1%) | 8.525 (17.9%) | 1.00 / 6.73 | 14.47 / 0.91 | 7.5 / 3.5 / 22.2 / 19.5 |
+| 3 | 262 | 44.924 | 47.557 | 55.030 | 2.633 (5.5%) | 10.107 (18.4%) | 0.89 / 8.85 | 17.92 / 1.50 | 6.6 / 4.2 / 24.3 / 19.2 |
 
 ## No-holding run (`--no-holding`)
 
