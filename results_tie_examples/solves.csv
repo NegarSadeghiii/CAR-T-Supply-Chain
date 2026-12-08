@@ -1,0 +1,7 @@
+solve,status,objective,MIP gap,solve (s)
+Example 1 step 1: min cost -> C*,optimal,3634643.84,0.0,5.989226341247559
+"Example 1 plan A: min E_D, cost <= C*(1+1e-6)",optimal,43.828596626303906,0.0,20.155725717544556
+"Example 1 plan B: max E_D, cost <= C*(1+1e-6)",optimal,48.43370331235206,0.0,17.55150818824768
+"Example 2 step 1: min cost, E_D <= eps -> C_eps",optimal,3634643.84,0.0,12.57913064956665
+"Example 2 plan C: min E_D, cost <= C_eps(1+1e-6), E_D <= eps",optimal,43.828596626299614,0.0,42.15158033370972
+"Example 2 plan D: max E_D, cost <= C_eps(1+1e-6), E_D <= eps",optimal,45.43370250171994,2.004187692129887e-08,156.90830183029175

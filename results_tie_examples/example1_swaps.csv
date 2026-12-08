@@ -1,0 +1,4 @@
+patient 1,class 1,patient 2,class 2,facility,start days (A),start days (B),waiting days (A),waiting days (B),pair cost (A) (USD),pair cost (B) (USD),pair r^D (A),pair r^D (B),pair cost difference (USD),pair r^D difference
+p237,U,p245,R,Philadelphia,"89, 117","117, 89","3, 29","31, 1",28751.04,28751.04,0.5661507101650803,0.6949328543787432,0.0,0.12878214421366285
+p249,U,p250,R,Houston,"90, 106","106, 90","0, 16","16, 0",25915.52,25915.52,0.4471682758967751,0.5557044463540581,0.0,0.10853617045728303
+p106,R,p107,U,Philadelphia,"47, 42","42, 47","6, 1","1, 6",24320.54,24320.54,0.40510093111626944,0.4457709950578564,0.0,0.040670063941586954

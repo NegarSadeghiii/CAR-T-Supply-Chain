@@ -31,7 +31,9 @@ transition probabilities of the workbook; horizon = last collection day + ND + 2
 | `run_experiments.py` | `--base-case` and `--sensitivity` runs (the full experiments), tables and figures |
 | `run_scan90.py` | `--no-holding` and `--tradeoffs` runs (earlier runs); also the shared job runner and checks |
 | `run_maxrisk_test.py` | Quick test: Baseline-MinRisk and Baseline-MaxRisk with the holding cost in the objective |
+| `run_tie_examples.py` | Concrete examples of equal-cost plans (Baseline min/max E_D; PatientAware k = 3 min/max E_D) |
 | `requirements.txt` | Python packages |
+| `results_tie_examples/` | Equal-cost examples: `summary.md` and CSV tables |
 | `results_maxrisk_test/` | MaxRisk test (HiGHS) |
 | `results_scan90/no_holding/` | No-holding run (HiGHS) |
 | `results_scan90/tradeoffs/` | Trade-off run and figure (HiGHS; replication 1, k = 3 missing) |
@@ -211,6 +213,17 @@ solve time `ED_cap` / step 1 / MinRisk step 2 / MaxRisk step 2.
 | 1 | 260 | 41.851 | 43.829 | 48.434 | 1.978 (4.5%) | 6.583 (13.6%) | 0.38 / 6.27 | 11.14 / 1.66 | 5.5 / 3.7 / 22.3 / 18.8 |
 | 2 | 242 | 39.206 | 41.760 | 47.732 | 2.554 (6.1%) | 8.525 (17.9%) | 1.00 / 6.73 | 14.47 / 0.91 | 7.5 / 3.5 / 22.2 / 19.5 |
 | 3 | 262 | 44.924 | 47.557 | 55.030 | 2.633 (5.5%) | 10.107 (18.4%) | 0.89 / 8.85 | 17.92 / 1.50 | 6.6 / 4.2 / 24.3 / 19.2 |
+
+## Equal-cost examples (`run_tie_examples.py`)
+
+Base case, replication 1, holding cost in the cost (177.22 USD per waiting day), HiGHS. Example 1: min cost → C\*, then
+with cost ≤ C\*(1 + 1e-6) min E_D (plan A) and max E_D (plan B). Example 2: PatientAware at ε = E_D(B) − 3: min cost
+s.t. E_D ≤ ε → C_ε, then with cost ≤ C_ε(1 + 1e-6) and E_D ≤ ε min E_D (plan C) and max E_D (plan D). Costs are
+recomputed from the chosen plans. Results and tables in `results_tie_examples/summary.md`.
+
+```bash
+python run_tie_examples.py
+```
 
 ## No-holding run (`--no-holding`)
 
