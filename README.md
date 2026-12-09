@@ -31,6 +31,7 @@ demand). A replication whose `ED_cap` is infeasible is reported and gets no Base
 | `instances.py` | Network data (read from `CART_instance_30patients_cap4.xlsx`); Poisson arrivals; model data |
 | `common.py` | Job runner (one process per solve job, cached results), checks, turnaround |
 | `run_experiments.py` | The experiments: `--base-case` and `--sensitivity`, tables and figures |
+| `run_old_layout.py` | Base-case trade-off figure in the old Part 1 layout (replication 1), from the base-case results |
 | `run_maxrisk_test.py` | Quick test: Baseline min and max E_D at 1,000 per year |
 | `run_tie_examples.py` | Concrete examples of equal-cost plans |
 | `requirements.txt` | Python packages |
@@ -179,6 +180,49 @@ and `results/sensitivity/` (tables, `tables/`, `figures/fig_sensitivity_<factor>
 - Expect the base case to take several hours to a day with 4 workers, and the sensitivity several days in all (16
   configurations; the demand levels have up to 3 times as many patients). Run the base case first and use its time
   (the `solve (s)` columns) to plan the rest.
+
+## Old-layout trade-off figure (`run_old_layout.py`)
+
+Replication 1 of the base case. Reuses the worst-case and best-case Baseline and `ED_cap` from `results/_cache/` (written
+by `run_experiments.py --base-case`; solved first only if missing), and adds PatientAware with the best-case tie-break
+(min cost s.t. E_D ≤ ε → C_ε; then min E_D s.t. cost ≤ C_ε(1 + 1e-6) and E_D ≤ ε) at ε = 25, 50, 75 and 100% of the way
+from the best-case Baseline E_D down to `ED_cap`. Figure: (a) total cost (thousand USD) against E_D, PatientAware from
+0% (best-case Baseline, filled diamond) to 100%, worst-case Baseline as a hollow square; (b) mean turnaround of urgent
+and regular patients at the same points. Table for replications 1–3 (from the results available) with a column saying
+what still needs a run. Outputs in `results/base_case/old_layout/`: `fig_old_layout.png` (300 dpi) and `.pdf`,
+`table.csv`, `checks.csv`.
+
+On your Mac, after the base case has run (4 solves, two steps each):
+
+```bash
+cd ~/Documents/CAR-T-Supply-Chain
+```
+
+```bash
+conda activate cart
+```
+
+```bash
+git pull
+```
+
+```bash
+caffeinate -is python run_old_layout.py --workers 4 --threads 1
+```
+
+```bash
+open results/base_case/old_layout/fig_old_layout.png
+```
+
+```bash
+open results/base_case/old_layout/table.csv
+```
+
+To fill in the table for replications 2 and 3 as well (8 more solves; the figure stays replication 1):
+
+```bash
+caffeinate -is python run_old_layout.py --solve-reps 1 2 3 --workers 4 --threads 1
+```
 
 ## MaxRisk test, holding cost in the objective (`run_maxrisk_test.py`)
 
