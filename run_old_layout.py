@@ -12,7 +12,9 @@ are solved.
 Figure (three panels; x = patients saved vs the curve's own Baseline, from the actual E_D of each solve; integer ticks):
   (a) total cost (thousand USD), worst case (teal, circles) and best case (purple, squares), each Baseline (k = 0) as a
       hollow marker of its curve's shape;
-  (b) mean turnaround of urgent and regular patients, worst case; (c) the same, best case.
+  (b) mean turnaround of urgent and regular patients, worst case; (c) the same, best case;
+  (d) worst case, (e) best case: at each point a stacked bar of the patients sent to Philadelphia, Houston and
+      Los Angeles (told apart by hatching; counted from the cached lines in use, so no new solve), Baseline bar marked.
 Table: for both curves and every point, eps, E_D, patients saved, total cost and mean turnaround of urgent and regular
 patients. Outputs in <out>/base_case/old_layout/ (fig_old_layout.png and .pdf, table.csv, checks.csv).
 
@@ -88,6 +90,24 @@ def run(out_dir, args, threads):
     run_jobs(X.pa_job, jobs, names, cache, args.workers, max_mem_gb=args.max_mem_gb)
 
 
+FACILITIES = [("m1", "Philadelphia"), ("m2", "Houston"), ("m3", "Los Angeles")]
+FAC_HATCH = {"m1": None, "m2": "///", "m3": "xxx"}
+
+
+def facility_counts(det):
+    """Patients sent to each facility, from the cached lines in use per day: each patient holds one line for exactly
+    T_MFE days (the manufacturing window always ends inside the horizon), so patients = sum of daily lines / T_MFE."""
+    if not det or "use" not in det:
+        return {}
+    T = X.I.load_base()["T_MFE"]
+    out = {}
+    for m, name in FACILITIES:
+        tot = int(sum(det["use"][m]))
+        assert tot % T == 0, f"lines-in-use total {tot} at {m} is not a multiple of T_MFE {T}"
+        out[f"patients to {name}"] = tot // T
+    return out
+
+
 def collect(out_dir, days):
     """Baseline row and a table of both curves at every point; None values where a point is missing."""
     key = X.cfg_key(X.BASE, days)
@@ -96,6 +116,7 @@ def collect(out_dir, days):
         return None, pd.DataFrame(), []
     res = _load(f)
     b, checks, rows = res["row"], list(res["checks"]), []
+    base_det = res.get("details") or {}
     if "ED_best" not in b or "ED_worst" not in b:
         return b, pd.DataFrame(), checks
     for case in X.CASES:
@@ -107,6 +128,7 @@ def collect(out_dir, days):
                           "turnaround urgent (days)": b[f"turnaround mean (urgent) ({case})"],
                           "turnaround regular (days)": b[f"turnaround mean (regular) ({case})"],
                           "status": "Baseline", "source": "Baseline"})
+                t.update(facility_counts(base_det.get(case)))
             else:
                 g = out_dir / "_cache" / f"{point_name(key, REP, case, k)}.pkl"
                 if not g.exists():
@@ -124,10 +146,11 @@ def collect(out_dir, days):
                           "solve (s), step 2": p.get("step 2 (tie-break) solve (s)"),
                           "MIP gap, step 1": p.get("step 1 (min cost) MIP gap"),
                           "MIP gap, step 2": p.get("step 2 (tie-break) MIP gap")})
+                t.update(facility_counts(res.get("details")))
             t["patients saved"] = b[f"ED_{case}"] - t["E_D"] if "E_D" in t else np.nan
             rows.append(t)
-    cols = ["curve", "point", "eps", "E_D", "patients saved",
-            "total cost (USD)", "turnaround urgent (days)", "turnaround regular (days)", "status"]
+    cols = ["curve", "point", "eps", "E_D", "patients saved", "total cost (USD)", "turnaround urgent (days)",
+            "turnaround regular (days)"] + [f"patients to {n}" for _, n in FACILITIES] + ["status"]
     T = pd.DataFrame(rows)
     T = T.reindex(columns=cols + [c for c in T if c not in cols])
     T.insert(0, "replication", REP)
@@ -136,7 +159,10 @@ def collect(out_dir, days):
 
 def figure(fig_dir, T):
     plt = X._plt()
-    fig, axs = plt.subplots(1, 3, figsize=(15.5, 4.4))
+    fig = plt.figure(figsize=(15.5, 9.2))
+    gs = fig.add_gridspec(2, 6)
+    axs = [fig.add_subplot(gs[0, 0:2]), fig.add_subplot(gs[0, 2:4]), fig.add_subplot(gs[0, 4:6]),
+           fig.add_subplot(gs[1, 0:3]), fig.add_subplot(gs[1, 3:6])]
     D = T.dropna(subset=["E_D"]).sort_values(["curve", "order"])
 
     def draw(ax, P, ycol, color, marker, ls, scale=1.0):
@@ -176,7 +202,26 @@ def figure(fig_dir, T):
         handle(ax, color, "o", "none", "Baseline (k = 0), urgent", hollow=True)
         handle(ax, color, "s", "none", "Baseline (k = 0), regular", hollow=True)
         ax.set_ylabel("Mean turnaround time (days)")
-    for ax, lab, room in ((axs[0], "(a)", 0.8), (axs[1], "(b) Worst case", 0.6), (axs[2], "(c) Best case", 0.6)):
+    # (d) worst case, (e) best case: patients sent to each facility, stacked, at the same points as panel (a)
+    for ax, case in ((axs[3], "worst"), (axs[4], "best")):
+        color, mk = X.CASES[case]["color"], SHAPE[case][0]
+        P = D[D.curve == case].dropna(subset=[f"patients to {n}" for _, n in FACILITIES])
+        bottom = np.zeros(len(P))
+        for m, name in FACILITIES:
+            v = P[f"patients to {name}"].to_numpy(dtype=float)
+            hatch = FAC_HATCH[m]
+            ax.bar(P["patients saved"], v, 0.35, bottom=bottom, color=color if hatch is None else "white",
+                   edgecolor=color, hatch=hatch, linewidth=0.9, label=name)
+            bottom += v
+        b0 = P["order"].to_numpy() == 0
+        if b0.any():                                    # mark the Baseline bar: thick outline and a hollow marker on top
+            ax.bar(P["patients saved"][b0], bottom[b0], 0.35, fill=False, edgecolor=color, linewidth=2.2)
+            ax.plot(P["patients saved"][b0], bottom[b0] * 1.04, marker=mk, markersize=9, markerfacecolor="none",
+                    markeredgecolor=color, markeredgewidth=1.6, linestyle="none")
+        handle(ax, color, mk, "none", "Baseline (k = 0)", hollow=True)
+        ax.set_ylabel("Patients sent to each facility")
+    for ax, lab, room in ((axs[0], "(a)", 0.8), (axs[1], "(b) Worst case", 0.6), (axs[2], "(c) Best case", 0.6),
+                          (axs[3], "(d) Worst case", 0.35), (axs[4], "(e) Best case", 0.35)):
         X._headroom(ax, room)
         X._panel(ax, lab)
         ax.xaxis.set_major_locator(plt.MaxNLocator(integer=True))
@@ -207,8 +252,8 @@ def report(out_dir, args):
         if len(bad):
             print(bad.to_string(index=False))
     pd.set_option("display.width", 250, "display.max_columns", 40)
-    print(T[["curve", "point", "eps", "E_D", "patients saved",
-             "total cost (USD)", "turnaround urgent (days)", "turnaround regular (days)", "status"]]
+    print(T[["curve", "point", "eps", "E_D", "patients saved", "total cost (USD)", "turnaround urgent (days)",
+             "turnaround regular (days)"] + [f"patients to {n}" for _, n in FACILITIES] + ["status"]]
           .to_string(index=False, float_format=lambda x: f"{x:,.4f}"))
     figure(od, T)
     print(f"  saved {od / 'table.csv'}")

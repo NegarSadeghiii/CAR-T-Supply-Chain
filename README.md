@@ -191,8 +191,10 @@ solved before, so after your base-case run nothing new should need solving; miss
 
 Figure (x = patients saved vs the curve's own Baseline, integer ticks): (a) total cost (thousand USD), worst case teal
 circles and best case purple squares, each Baseline (0%) hollow in its curve's shape; (b) mean turnaround of urgent
-and regular patients, worst case; (c) the same, best case. Table: both curves at every point with ε, E_D, patients saved,
-total cost and mean turnaround of urgent and regular patients. Outputs in `results/base_case/old_layout/`:
+and regular patients, worst case; (c) the same, best case; (d) worst case and (e) best case: at each point a stacked
+bar of the patients sent to Philadelphia, Houston and Los Angeles (told apart by hatching; counted from the cached
+lines in use, so no new solve), the Baseline bar marked. Table: both curves at every point with ε, E_D, patients
+saved, total cost, mean turnaround of urgent and regular patients and the patients sent to each facility. Outputs in `results/base_case/old_layout/`:
 `fig_old_layout.png` (300 dpi) and `.pdf`, `table.csv`, `checks.csv`.
 
 On your Mac, after the base case has run:
