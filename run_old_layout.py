@@ -4,16 +4,16 @@ Each curve starts from its own Baseline and uses its own tie-break (as in run_ex
   worst case  PatientAware min cost s.t. E_D <= eps -> C_eps; then MAX E_D s.t. cost <= C_eps(1 + 1e-6), E_D <= eps;
               G = E_D(worst-case Baseline) - ED_cap
   best case   the same with MIN E_D in the second step; G = E_D(best-case Baseline) - ED_cap
-Levels 0, 25, 50, 75%: eps = E_D(Baseline of the curve) - floor(level x G), a whole number of patients below the
-Baseline; level 100%: eps = ED_cap. Levels that give the same eps are solved and shown once. 0% is the matching
-Baseline. A level with k = floor(level x G) >= 1 is the same solve as run_experiments.py's point k, so cached solves in
-<out>/_cache/ are reused (and the eps = ED_cap point of the earlier version of this script); only missing ones are solved.
+Points: eps = E_D(Baseline of the curve) - k, k = 0, 1, 2, ... while eps >= ED_cap (one patient at a time), plus one
+last point at eps = ED_cap. k = 0 is the matching Baseline; k >= 1 is the same solve as run_experiments.py's point k and
+the ED_cap point is the one this script solved before, so cached solves in <out>/_cache/ are reused; only missing ones
+are solved.
 
 Figure (three panels; x = patients saved vs the curve's own Baseline, from the actual E_D of each solve; integer ticks):
-  (a) total cost (thousand USD), worst case (teal, circles) and best case (purple, squares), each Baseline (0%) as a
+  (a) total cost (thousand USD), worst case (teal, circles) and best case (purple, squares), each Baseline (k = 0) as a
       hollow marker of its curve's shape;
   (b) mean turnaround of urgent and regular patients, worst case; (c) the same, best case.
-Table: for both curves and every level, eps, E_D, patients saved, total cost and mean turnaround of urgent and regular
+Table: for both curves and every point, eps, E_D, patients saved, total cost and mean turnaround of urgent and regular
 patients. Outputs in <out>/base_case/old_layout/ (fig_old_layout.png and .pdf, table.csv, checks.csv).
 
 Usage
@@ -21,7 +21,6 @@ Usage
   python run_old_layout.py --tables-only                           # figure and table from the cache
 """
 import argparse
-import math
 import time
 from pathlib import Path
 
@@ -31,7 +30,6 @@ import pandas as pd
 import run_experiments as X
 from common import _load, run_jobs
 
-LEVELS = [0, 25, 50, 75, 100]
 SHAPE = {"worst": ("o", "-"), "best": ("s", "--")}
 REP = 1
 
@@ -48,21 +46,16 @@ def point_name(key, r, case, k):
 
 
 def points(b, case):
-    """[(levels, k, eps)] of one curve, levels that give the same eps merged: k = floor(level x G) for 0-75%,
-    "cap" for 100% (eps = ED_cap); if floor(0.75 G) already reaches ED_cap, 100% merges into it."""
+    """[(k, eps)] of one curve: k = 0, 1, 2, ... while eps = E_D(Baseline) - k >= ED_cap, then ("cap", ED_cap) unless
+    the last k already reaches ED_cap."""
     e, cap = b[f"ED_{case}"], b["ED_cap"]
-    G = e - cap
-    out = {}
-    for lv in LEVELS:
-        if lv < 100:
-            k = int(math.floor(lv / 100 * G + 1e-9))
-            eps = e - k
-        else:
-            k, eps = "cap", cap
-        if k != "cap" and abs(eps - cap) <= 1e-9:
-            k = "cap"
-        out.setdefault(k, ([], eps))[0].append(lv)
-    return [(lvs, k, eps) for k, (lvs, eps) in out.items()]
+    out, k = [], 0
+    while e - k >= cap - 1e-9:
+        out.append((k, max(e - k, cap)))
+        k += 1
+    if e - (k - 1) > cap + 1e-9:
+        out.append(("cap", cap))
+    return out
 
 
 def run(out_dir, args, threads):
@@ -81,7 +74,7 @@ def run(out_dir, args, threads):
         return
     jobs, names, have = [], [], 0
     for case in X.CASES:
-        for lvs, k, eps in points(b, case):
+        for k, eps in points(b, case):
             if k == 0:
                 continue
             n = point_name(key, r, case, k)
@@ -96,7 +89,7 @@ def run(out_dir, args, threads):
 
 
 def collect(out_dir, days):
-    """Baseline row and a table of both curves at every (merged) level; None values where a point is missing."""
+    """Baseline row and a table of both curves at every point; None values where a point is missing."""
     key = X.cfg_key(X.BASE, days)
     f = out_dir / "_cache" / f"{base_name(key, REP)}.pkl"
     if not f.exists():
@@ -106,9 +99,9 @@ def collect(out_dir, days):
     if "ED_best" not in b or "ED_worst" not in b:
         return b, pd.DataFrame(), checks
     for case in X.CASES:
-        for lvs, k, eps in points(b, case):
-            t = {"curve": case, "level(s) (%)": ", ".join(map(str, lvs)), "first level": lvs[0],
-                 "k (whole patients below the Baseline)": "ED_cap" if k == "cap" else k, "eps": eps}
+        for k, eps in points(b, case):
+            t = {"curve": case, "point": "Baseline (k = 0)" if k == 0 else ("ED_cap" if k == "cap" else f"k = {k}"),
+                 "order": 10 ** 6 if k == "cap" else k, "eps": eps}
             if k == 0:
                 t.update({"E_D": b[f"ED_{case}"], "total cost (USD)": b[f"cost ({case})"],
                           "turnaround urgent (days)": b[f"turnaround mean (urgent) ({case})"],
@@ -133,7 +126,7 @@ def collect(out_dir, days):
                           "MIP gap, step 2": p.get("step 2 (tie-break) MIP gap")})
             t["patients saved"] = b[f"ED_{case}"] - t["E_D"] if "E_D" in t else np.nan
             rows.append(t)
-    cols = ["curve", "level(s) (%)", "k (whole patients below the Baseline)", "eps", "E_D", "patients saved",
+    cols = ["curve", "point", "eps", "E_D", "patients saved",
             "total cost (USD)", "turnaround urgent (days)", "turnaround regular (days)", "status"]
     T = pd.DataFrame(rows)
     T = T.reindex(columns=cols + [c for c in T if c not in cols])
@@ -144,13 +137,13 @@ def collect(out_dir, days):
 def figure(fig_dir, T):
     plt = X._plt()
     fig, axs = plt.subplots(1, 3, figsize=(15.5, 4.4))
-    D = T.dropna(subset=["E_D"]).sort_values(["curve", "first level"])
+    D = T.dropna(subset=["E_D"]).sort_values(["curve", "order"])
 
     def draw(ax, P, ycol, color, marker, ls, scale=1.0):
         ax.plot(P["patients saved"], P[ycol] / scale, color=color, linestyle=ls, linewidth=1.5, zorder=2)
-        lv = P[P["first level"] > 0]                        # filled markers; the Baseline (0%) hollow only
+        lv = P[P["order"] > 0]                              # filled markers; the Baseline (k = 0) hollow only
         ax.plot(lv["patients saved"], lv[ycol] / scale, color=color, marker=marker, linestyle="none", markersize=5, zorder=2)
-        b0 = P[P["first level"] == 0]
+        b0 = P[P["order"] == 0]
         ax.plot(b0["patients saved"], b0[ycol] / scale, marker=marker, markersize=9, markerfacecolor="none",
                 markeredgecolor=color, markeredgewidth=1.6, linestyle="none", zorder=3)
 
@@ -169,8 +162,8 @@ def figure(fig_dir, T):
             draw(a, P, "total cost (USD)", X.CASES[case]["color"], mk, ls, scale=1e3)
         handle(a, X.CASES[case]["color"], mk, ls, X.CASES[case]["name"])
     for case in X.CASES:
-        handle(a, X.CASES[case]["color"], SHAPE[case][0], "none", f"{X.CASES[case]['name']} Baseline (0%)", hollow=True)
-    a.set_ylabel("Total cost (thousand USD)")
+        handle(a, X.CASES[case]["color"], SHAPE[case][0], "none", f"{X.CASES[case]['name']} Baseline (k = 0)", hollow=True)
+    a.set_ylabel("Total cost\n(thousand USD)")
     a.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
     for ax, case in ((axs[1], "worst"), (axs[2], "best")):
         color = X.CASES[case]["color"]
@@ -180,16 +173,20 @@ def figure(fig_dir, T):
             draw(ax, P, "turnaround regular (days)", color, "s", "--")
         handle(ax, color, "o", "-", "Urgent patients")
         handle(ax, color, "s", "--", "Regular patients")
-        handle(ax, color, "o", "none", "Baseline (0%), urgent", hollow=True)
-        handle(ax, color, "s", "none", "Baseline (0%), regular", hollow=True)
+        handle(ax, color, "o", "none", "Baseline (k = 0), urgent", hollow=True)
+        handle(ax, color, "s", "none", "Baseline (k = 0), regular", hollow=True)
         ax.set_ylabel("Mean turnaround time (days)")
     for ax, lab, room in ((axs[0], "(a)", 0.8), (axs[1], "(b) Worst case", 0.6), (axs[2], "(c) Best case", 0.6)):
         X._headroom(ax, room)
         X._panel(ax, lab)
         ax.xaxis.set_major_locator(plt.MaxNLocator(integer=True))
     fig.suptitle(f"{X.BASE['demand']} patients/year (replication {REP})", fontweight="bold", fontsize=13)
-    fig.tight_layout()
-    X._save(plt, fig, fig_dir, "fig_old_layout")
+    fig.tight_layout(pad=1.5)
+    fig_dir.mkdir(parents=True, exist_ok=True)
+    for ext, kw in (("png", {"dpi": 300}), ("pdf", {})):         # extra margin so no axis label is clipped
+        fig.savefig(fig_dir / f"fig_old_layout.{ext}", bbox_inches="tight", pad_inches=0.3, **kw)
+    plt.close(fig)
+    print(f"  saved {fig_dir / 'fig_old_layout'}.png and .pdf")
 
 
 def report(out_dir, args):
@@ -199,7 +196,7 @@ def report(out_dir, args):
     if b is None or T.empty:
         print(f"no Baseline results for replication {REP}: no figure or table")
         return
-    T.drop(columns=["first level"]).to_csv(od / "table.csv", index=False)
+    T.drop(columns=["order"]).to_csv(od / "table.csv", index=False)
     if checks:
         Ck = pd.DataFrame(checks, columns=["instance", "model", "check", "result", "note"])
         Ck.to_csv(od / "checks.csv", index=False)
@@ -210,7 +207,7 @@ def report(out_dir, args):
         if len(bad):
             print(bad.to_string(index=False))
     pd.set_option("display.width", 250, "display.max_columns", 40)
-    print(T[["curve", "level(s) (%)", "k (whole patients below the Baseline)", "eps", "E_D", "patients saved",
+    print(T[["curve", "point", "eps", "E_D", "patients saved",
              "total cost (USD)", "turnaround urgent (days)", "turnaround regular (days)", "status"]]
           .to_string(index=False, float_format=lambda x: f"{x:,.4f}"))
     figure(od, T)
