@@ -212,6 +212,10 @@ def figure(fig_dir, T):
             hatch = FAC_HATCH[m]
             ax.bar(P["patients saved"], v, 0.35, bottom=bottom, color=color if hatch is None else "white",
                    edgecolor=color, hatch=hatch, linewidth=0.9, label=name)
+            for x, y0, n in zip(P["patients saved"], bottom, v):     # count in the middle of each segment
+                if n > 0:
+                    ax.text(x, y0 + n / 2, f"{int(n)}", ha="center", va="center", fontsize=7.5, zorder=4,
+                            bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none"))
             bottom += v
         b0 = P["order"].to_numpy() == 0
         if b0.any():                                    # mark the Baseline bar: thick outline and a hollow marker on top
