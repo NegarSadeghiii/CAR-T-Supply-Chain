@@ -100,13 +100,15 @@ def new_solver(name, time_limit, threads=1):
         opt.highs_options = {"mip_abs_gap": 1e-9, "random_seed": 0}
         if threads:
             opt.highs_options["threads"] = threads
-    elif name == "gurobi":
+    elif name in ("gurobi", "gurobi_tight"):
         from pyomo.contrib.appsi.solvers import Gurobi
         opt = Gurobi()
         avail = opt.available()
         if not avail:
             raise RuntimeError(f"Gurobi not usable ({avail.name}): install gurobipy and a Gurobi license")
         opt.gurobi_options = {"MIPGapAbs": 1e-9, "Seed": 0}
+        if name == "gurobi_tight":                  # integrality and feasibility to 1e-9 (default 1e-5 and 1e-6)
+            opt.gurobi_options.update({"IntFeasTol": 1e-9, "FeasibilityTol": 1e-9})
         if threads:
             opt.gurobi_options["Threads"] = threads
     else:
