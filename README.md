@@ -31,7 +31,7 @@ demand). A replication whose `ED_cap` is infeasible is reported and gets no Base
 | `instances.py` | Network data (read from `CART_instance_30patients_cap4.xlsx`); Poisson arrivals; model data |
 | `common.py` | Job runner (one process per solve job, cached results), checks, turnaround |
 | `run_experiments.py` | The experiments: `--base-case` and `--sensitivity`, tables and figures |
-| `run_old_layout.py` | Base-case trade-off figure in the old Part 1 layout (replication 1), from the base-case results |
+| `run_old_layout.py` | Base-case trade-off figure in the old Part 1 layout (replication 1): worst-case and best-case curves to `ED_cap` |
 | `run_maxrisk_test.py` | Quick test: Baseline min and max E_D at 1,000 per year |
 | `run_tie_examples.py` | Concrete examples of equal-cost plans |
 | `requirements.txt` | Python packages |
@@ -183,16 +183,20 @@ and `results/sensitivity/` (tables, `tables/`, `figures/fig_sensitivity_<factor>
 
 ## Old-layout trade-off figure (`run_old_layout.py`)
 
-Replication 1 of the base case. Reuses the worst-case and best-case Baseline and `ED_cap` from `results/_cache/` (written
-by `run_experiments.py --base-case`; solved first only if missing), and adds PatientAware with the best-case tie-break
-(min cost s.t. E_D ≤ ε → C_ε; then min E_D s.t. cost ≤ C_ε(1 + 1e-6) and E_D ≤ ε) at ε = 25, 50, 75 and 100% of the way
-from the best-case Baseline E_D down to `ED_cap`. Figure: (a) total cost (thousand USD) against E_D, PatientAware from
-0% (best-case Baseline, filled diamond) to 100%, worst-case Baseline as a hollow square; (b) mean turnaround of urgent
-and regular patients at the same points. Table for replications 1–3 (from the results available) with a column saying
-what still needs a run. Outputs in `results/base_case/old_layout/`: `fig_old_layout.png` (300 dpi) and `.pdf`,
-`table.csv`, `checks.csv`.
+Replication 1 of the base case (by default). Two curves, each from its own Baseline with its own tie-break: worst case
+(min cost s.t. E_D ≤ ε → C_ε, then max E_D s.t. cost ≤ C_ε(1 + 1e-6) and E_D ≤ ε, at ε = worst-case Baseline E_D − k)
+and best case (the same with min E_D, at ε = best-case Baseline E_D − k); k = 0, 1, 2, … while ε ≥ `ED_cap`, plus one
+last point at ε = `ED_cap`. The Baselines, `ED_cap` and every point already in `results/_cache/` (from
+`run_experiments.py --base-case`) are reused; only the missing points are solved (after your base-case run, that is
+the two points at ε = `ED_cap`).
 
-On your Mac, after the base case has run (4 solves, two steps each):
+Figure (x = patients saved vs the curve's own Baseline): (a) total cost (thousand USD), worst case teal and best case
+purple, Baselines (k = 0) hollow; (b) mean turnaround of urgent and regular patients, worst case; (c) the same, best
+case. Table for replications 1–3: E_D of both Baselines, `ED_cap`, and the total cost at each k and at `ED_cap` for both
+curves, with a column saying what still needs a run. Outputs in `results/base_case/old_layout/`: `fig_old_layout.png`
+(300 dpi) and `.pdf`, `table.csv`, `checks.csv`.
+
+On your Mac, after the base case has run:
 
 ```bash
 cd ~/Documents/CAR-T-Supply-Chain
@@ -218,7 +222,7 @@ open results/base_case/old_layout/fig_old_layout.png
 open results/base_case/old_layout/table.csv
 ```
 
-To fill in the table for replications 2 and 3 as well (8 more solves; the figure stays replication 1):
+To fill in the table for replications 2 and 3 as well (their two points at `ED_cap`; the figure stays replication 1):
 
 ```bash
 caffeinate -is python run_old_layout.py --solve-reps 1 2 3 --workers 4 --threads 1

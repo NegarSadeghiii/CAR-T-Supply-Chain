@@ -209,10 +209,11 @@ def base_job(job):
 
 
 def pa_job(job):
-    """PatientAware for one case at eps = E_D(Baseline of that case) - k."""
-    cfg, r, case, k, eps, cost_base, ed_base, days, out_dir, solver, time_limit, threads = job
+    """PatientAware for one case at eps = E_D(Baseline of that case) - k. An optional 13th job item names the cache
+    file (used by run_old_layout.py for the point at eps = ED_cap, with k = "cap")."""
+    cfg, r, case, k, eps, cost_base, ed_base, days, out_dir, solver, time_limit, threads, *name = job
     t0 = time.time()
-    inst = f"{cfg_key(cfg, days)}_r{r:02d}_{case}_k{k:02d}"
+    inst = name[0] if name else f"{cfg_key(cfg, days)}_r{r:02d}_{case}_k{k:02d}"
     label = f"PatientAware {case} k={k}"
     checks = []
     chk = _chk_factory(checks, inst)
