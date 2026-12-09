@@ -32,6 +32,7 @@ demand). A replication whose `ED_cap` is infeasible is reported and gets no Base
 | `common.py` | Job runner (one process per solve job, cached results), checks, turnaround |
 | `run_experiments.py` | The experiments: `--base-case` and `--sensitivity`, tables and figures |
 | `run_old_layout.py` | Base-case trade-off figure in the old Part 1 layout (replication 1): worst-case and best-case curves, one patient at a time (k = 0, 1, 2, …) plus the point at `ED_cap` |
+| `run_capacity_check.py` | Capacity check: worst-case curve at 14–30 total lines (replication 1) with the inflection point |
 | `run_maxrisk_test.py` | Quick test: Baseline min and max E_D at 1,000 per year |
 | `run_tie_examples.py` | Concrete examples of equal-cost plans |
 | `requirements.txt` | Python packages |
@@ -222,6 +223,46 @@ open results/base_case/old_layout/fig_old_layout.png
 
 ```bash
 open results/base_case/old_layout/table.csv
+```
+
+## Capacity check (`run_capacity_check.py`)
+
+Base case (1,000 per year, 90-day arrivals, ND 52, 30% urgent, holding 177.22 USD per day), replication 1, worst case,
+with C3 scaled to 14, 18, 22, 26 and 30 total lines: (3, 3, 8), (4, 4, 10), (5, 5, 12), (6, 6, 14), (7, 7, 16); planned
+load 1.37, 1.07, 0.87, 0.74, 0.64. Per level: `ED_cap`; Baseline worst case (top) and best case; worst-case
+PatientAware at ε = top − k, k = 0, 1, … while ε ≥ `ED_cap`, plus ε = `ED_cap`. The 18-line solves are reused from
+`results/_cache/`. New solves use Gurobi with IntFeasTol and FeasibilityTol 1e-9, 3600 s per solve.
+
+Inflection point = top − best-case Baseline E_D (the most patients saved at no extra cost). It is a point of the curve
+(at ε = best-case Baseline E_D the worst-case solution is the best-case Baseline plan, at cost C\*) and is checked
+against the curve: the last k with no extra cost must equal ⌊inflection⌋ and the next k must cost more.
+
+Outputs in `results/capacity_check/`: `table.csv` (per level: layout, planned and actual load, patients, top, floor,
+range, inflection point, last free k, next k, check), `curve_data.csv` (every point), `checks.csv`,
+`fig_capacity_check.png` (300 dpi) and `.pdf` (one curve per level, inflection points hollow).
+
+```bash
+cd ~/Documents/CAR-T-Supply-Chain
+```
+
+```bash
+conda activate cart
+```
+
+```bash
+git pull
+```
+
+```bash
+caffeinate -is python run_capacity_check.py --workers 4 --threads 1
+```
+
+```bash
+open results/capacity_check/fig_capacity_check.png
+```
+
+```bash
+open results/capacity_check/table.csv
 ```
 
 ## MaxRisk test, holding cost in the objective (`run_maxrisk_test.py`)
