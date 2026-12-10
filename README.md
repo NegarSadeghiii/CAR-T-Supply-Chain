@@ -33,6 +33,7 @@ demand). A replication whose `ED_cap` is infeasible is reported and gets no Base
 | `run_experiments.py` | The experiments: `--base-case` and `--sensitivity`, tables and figures |
 | `run_old_layout.py` | Base-case trade-off figure in the old Part 1 layout (replication 1): worst-case and best-case curves, one patient at a time (k = 0, 1, 2, …) plus the point at `ED_cap` |
 | `run_capacity_check.py` | Capacity check: worst-case curve at 14–30 total lines (replication 1) with the inflection point |
+| `run_eur_table.py` | E_UR (patients who arrived regular and are urgent at delivery) along the capacity-check curves |
 | `run_maxrisk_test.py` | Quick test: Baseline min and max E_D at 1,000 per year |
 | `run_tie_examples.py` | Concrete examples of equal-cost plans |
 | `requirements.txt` | Python packages |
@@ -283,6 +284,27 @@ open results/capacity_check_nd63/fig_capacity_check.png
 
 ```bash
 open results/capacity_check_nd63/table.csv
+```
+
+### E_UR along the capacity-check curves (`run_eur_table.py`)
+
+E_UR = expected number of patients who arrived regular and are urgent (not ineligible) on their delivery day = the sum
+over regular patients of π[R, TRT, U] (the same Markov chain as r^D). Every Baseline and PatientAware solve now records
+E_U, E_UR and E_UU (urgent arrivals still urgent). Solves made before this change do not have E_UR and the cache keeps
+no per-patient plans, so those points must be solved again: `--resolve` does that in `results/eur_resolve/` (the
+existing results are not touched), with the same ε, and checks that E_D and cost match the cached point (a re-solve can
+return a different plan with the same cost and E_D, whose E_UR can differ). Output: `eur_table.csv` in the capacity
+check folder, one block per capacity level with E_D, E_UR and total cost at the worst-case Baseline, every k and the
+floor.
+
+For the ND = 63 results on your Mac (solved before E_UR was recorded; 9–15 quick re-solves):
+
+```bash
+caffeinate -is python run_eur_table.py --nd 63 --totals 14 18 --resolve --workers 4 --threads 1
+```
+
+```bash
+open results/capacity_check_nd63/eur_table.csv
 ```
 
 ## MaxRisk test, holding cost in the objective (`run_maxrisk_test.py`)

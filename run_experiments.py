@@ -57,7 +57,8 @@ SHADES = {"worst": ["#062F31", "#0B5F62", "#138D90", "#4FB3B5", "#9AD5D6"],
           "best": ["#3E0B39", "#6B1563", "#9B1B8F", "#C25DB7", "#E2AEDC"]}
 MARKERS = ["o", "s", "^", "D", "v", "P"]
 COMPONENTS = [("manufacturing", "Manufacturing", None), ("transport", "Transport", "///"), ("holding", "Holding", "xxx")]
-PLAN_KEYS = TA_COLS + ["mean wait urgent", "mean wait regular", "cost manufacturing", "cost transport", "cost holding"]
+PLAN_KEYS = TA_COLS + ["mean wait urgent", "mean wait regular", "cost manufacturing", "cost transport", "cost holding",
+                       "E_U", "E_UR", "E_UU"]
 
 
 def scaled_lines(total, base=(4, 4, 10)):

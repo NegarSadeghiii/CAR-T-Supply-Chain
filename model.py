@@ -195,7 +195,10 @@ def check_plan(d, plans, tab, mdl, eps=None):
 
 def plan_metrics(tab):
     u, r = tab[tab.cls == "U"], tab[tab.cls == "R"]
+    # E_U = expected patients urgent (not ineligible) at delivery; E_UR its part from patients who arrived regular
+    # (sum of pi[R, TRT, U]), E_UU from patients who arrived urgent (sum of pi[U, TRT, U])
     return {"cost": tab.cost.sum(), "E_D": tab.riskD.sum(), "E_U": tab.riskU.sum(),
+            "E_UR": r.riskU.sum(), "E_UU": u.riskU.sum(),
             "mean wait urgent": u.W.mean() if len(u) else np.nan, "max wait urgent": u.W.max() if len(u) else np.nan,
             "mean wait regular": r.W.mean() if len(r) else np.nan, "max wait regular": r.W.max() if len(r) else np.nan,
             "non-nearest assignments": int((tab.facility != tab.nearest).sum()), "max TRT": int(tab.TRT.max())}
