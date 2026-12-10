@@ -238,7 +238,7 @@ Inflection point = top − best-case Baseline E_D (the most patients saved at no
 against the curve: the last k with no extra cost must equal ⌊inflection⌋ and the next k must cost more.
 
 Outputs in `results/capacity_check/`: `table.csv` (per level: layout, planned and actual load, patients, top, floor,
-range, inflection point, last free k, next k, check), `curve_data.csv` (every point), `checks.csv`,
+range, inflection point, cost at the floor minus the Baseline cost, last free k, next k, check), `curve_data.csv` (every point), `checks.csv`,
 `fig_capacity_check.png` (300 dpi) and `.pdf` (one curve per level, inflection points hollow).
 
 ```bash
@@ -263,6 +263,26 @@ open results/capacity_check/fig_capacity_check.png
 
 ```bash
 open results/capacity_check/table.csv
+```
+
+### Capacity check at ND = 63 days
+
+The same check with ND = 63 days (upper end of Kwon et al. 2023) at 14 lines (3, 3, 8) and 18 lines (4, 4, 10); its solves
+are separate from the ND 52 ones (the cache names include ND), and `results/capacity_check/` is not touched. A level
+whose `ED_cap` is infeasible is reported as infeasible and gets no further solves. Outputs in
+`results/capacity_check_nd63/` (same table, plus the cost at the floor minus the Baseline cost; figure titled
+"ND = 63 days").
+
+```bash
+caffeinate -is python run_capacity_check.py --nd 63 --totals 14 18 --out-name capacity_check_nd63 --title "ND = 63 days" --workers 4 --threads 1
+```
+
+```bash
+open results/capacity_check_nd63/fig_capacity_check.png
+```
+
+```bash
+open results/capacity_check_nd63/table.csv
 ```
 
 ## MaxRisk test, holding cost in the objective (`run_maxrisk_test.py`)

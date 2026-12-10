@@ -14,12 +14,17 @@ at C* exactly while eps >= E_D(best-case Baseline), and at eps = E_D(best-case B
 best-case Baseline plan itself (cost C*), so the point (inflection, C*) is on the curve. Check: the last k with no extra
 cost equals floor(inflection) and the next k has extra cost.
 
-Outputs in results/capacity_check/: table.csv (one row per capacity level), curve_data.csv (every point), checks.csv,
+Options --nd, --totals, --out-name and --title run the same check at another ND or other capacity levels (defaults:
+ND 52, 14-30 lines, results/capacity_check/). The cache names include ND, so other NDs never reuse ND 52 solves.
+A level whose ED_cap is infeasible is reported as infeasible and gets no further solves.
+
+Outputs in results/<out-name>/: table.csv (one row per capacity level), curve_data.csv (every point), checks.csv,
 fig_capacity_check.png (300 dpi) and .pdf.
 
 Usage
   python run_capacity_check.py --workers 4 --threads 1           # Gurobi (tight tolerances), 3600 s per solve
   python run_capacity_check.py --tables-only                     # table and figure from the cache
+  python run_capacity_check.py --nd 63 --totals 14 18 --out-name capacity_check_nd63 --title "ND = 63 days" --workers 4
 """
 import argparse
 import math
@@ -32,14 +37,16 @@ import pandas as pd
 import run_experiments as X
 from common import _load, run_jobs
 
-TOTALS = [14, 18, 22, 26, 30]
+TOTALS = [14, 18, 22, 26, 30]          # set from --totals in main()
+ND = 52                                # set from --nd in main()
+TITLE = None                           # set from --title in main()
 REP = 1
 CASE = "worst"
 FREE_TOL = 1e-6          # relative: a point has "no extra cost" if cost <= C* (1 + FREE_TOL)
 
 
 def cfg_of(total):
-    return {**X.BASE, "lines": X.scaled_lines(total)}
+    return {**X.BASE, "lines": X.scaled_lines(total), "ND": ND}
 
 
 def base_name(key):
@@ -137,6 +144,8 @@ def collect(out_dir, days):
                           "no extra cost": bool(p.get("cost", np.inf) <= C * (1 + FREE_TOL)),
                           "turnaround urgent (days)": p.get("turnaround mean (urgent)"),
                           "turnaround regular (days)": p.get("turnaround mean (regular)"), "status": p.get("status")})
+        floor_pts = [c for c in curve if abs(c["eps"] - cap) <= 1e-9]
+        row["cost at the floor minus Baseline cost (USD)"] = floor_pts[0]["extra cost (USD)"] if floor_pts else np.nan
         pts += curve
         ks = [c for c in curve if not np.isnan(c["k"])]
         free = [int(c["k"]) for c in ks if c["no extra cost"]]
@@ -161,7 +170,8 @@ def figure(od, T, P):
     fig, ax = plt.subplots(figsize=(8.2, 5.0))
     n = len(TOTALS)
     shades = X.SHADES["worst"]
-    idx = np.round(np.linspace(0, len(shades) - 1, n)).astype(int)
+    hi = len(shades) - 1 if n >= len(shades) else len(shades) - 2       # skip the lightest shade with fewer levels
+    idx = np.round(np.linspace(0, hi, n)).astype(int)
     for i, t in enumerate(TOTALS):
         col, mk = shades[idx[i]], X.MARKERS[i % len(X.MARKERS)]
         row = T[T["total lines"] == t].iloc[0]
@@ -187,7 +197,8 @@ def figure(od, T, P):
     ax.xaxis.set_major_locator(plt.MaxNLocator(integer=True))
     X._headroom(ax, 0.55)
     ax.legend(loc="upper right", fontsize=8.5)
-    ax.set_title(f"Capacity check: {X.BASE['demand']} patients/year (replication {REP}), worst case", fontweight="bold", fontsize=12)
+    ax.set_title(TITLE or f"Capacity check: {X.BASE['demand']} patients/year (replication {REP}), worst case",
+                 fontweight="bold", fontsize=12)
     fig.tight_layout(pad=1.5)
     for ext, kw in (("png", {"dpi": 300}), ("pdf", {})):
         fig.savefig(od / f"fig_capacity_check.{ext}", bbox_inches="tight", pad_inches=0.3, **kw)
@@ -196,7 +207,7 @@ def figure(od, T, P):
 
 
 def report(out_dir, args):
-    od = out_dir / "capacity_check"
+    od = out_dir / args.out_name
     od.mkdir(parents=True, exist_ok=True)
     T, P, checks = collect(out_dir, args.arrival_days)
     T.to_csv(od / "table.csv", index=False)
@@ -212,7 +223,8 @@ def report(out_dir, args):
     pd.set_option("display.width", 250, "display.max_columns", 40)
     show = [c for c in ["total lines", "layout", "load (planned: demand/365 x T_MFE / lines)", "patients",
                         "worst-case Baseline E_D (top)", "ED_cap (floor)", "range (top - floor)",
-                        "inflection point (top - best-case Baseline E_D)", "last k with no extra cost", "next k",
+                        "inflection point (top - best-case Baseline E_D)", "cost at the floor minus Baseline cost (USD)",
+                        "last k with no extra cost", "next k",
                         "inflection check", "status", "still needs a run"] if c in T]
     print(T[show].to_string(index=False, float_format=lambda x: f"{x:,.4f}"))
     if len(P):
@@ -231,7 +243,15 @@ def main():
     ap.add_argument("--arrival-days", type=int, default=X.ARRIVAL_DAYS, help="arrival period (default 90; for tests)")
     ap.add_argument("--tables-only", action="store_true", help="table and figure from the cache, no solves")
     ap.add_argument("--out", default=str(X.OUT_DIR), help="results folder of run_experiments.py (default results/)")
+    ap.add_argument("--nd", type=int, default=52, help="ND in days (default 52)")
+    ap.add_argument("--totals", type=int, nargs="+", default=[14, 18, 22, 26, 30], help="total lines (default 14 18 22 26 30)")
+    ap.add_argument("--out-name", default="capacity_check", help="output folder under --out (default capacity_check)")
+    ap.add_argument("--title", help="figure title (default: 'Capacity check: ...')")
     args = ap.parse_args()
+    global TOTALS, ND, TITLE
+    TOTALS, ND, TITLE = list(args.totals), args.nd, args.title
+    if ND > X.I.TAU_MAX:
+        ap.error(f"ND {ND} exceeds the risk table (TAU_MAX = {X.I.TAU_MAX} days in instances.py)")
     args.solver_name = "gurobi_tight" if args.solver == "gurobi" else "highs"
     out_dir = Path(args.out)
     (out_dir / "_cache").mkdir(parents=True, exist_ok=True)
