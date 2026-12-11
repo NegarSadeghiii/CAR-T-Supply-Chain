@@ -323,11 +323,12 @@ def figure(od, L, S, P):
             if Q.empty:
                 st = S[(S["total lines"] == t) & (S["delta (E_UR <=)"] == (lv["deltas"][j - 1] if j else "none"))]
                 note = st.status.iloc[0] if len(st) else "no result"
-                ax.plot([], [], color=col, marker=mk, label=f"{name}: {note}")
+                ax.plot([], [], color=col, marker=mk, linestyle=("-", "--", ":")[j % 3], label=f"{name}: {note}")
                 continue
             Q = Q.sort_values("patients saved")
-            ax.plot(Q["patients saved"], Q["total cost (USD)"] / 1e3, color=col, marker=mk, markersize=5, linewidth=1.5,
-                    label=name, zorder=2)
+            ls, lw, ms, z = (("-", 3.0, 8, 1), ("--", 1.5, 5, 2), (":", 1.8, 5, 2))[j % 3]   # all visible where they overlap
+            ax.plot(Q["patients saved"], Q["total cost (USD)"] / 1e3, color=col, marker=mk, markersize=ms, linewidth=lw,
+                    linestyle=ls, label=name, zorder=z)
             free = Q[Q["no extra cost"] & Q.k.notna()]
             if len(free):
                 lf = free.loc[free.k.idxmax()]

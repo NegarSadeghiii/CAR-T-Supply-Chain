@@ -34,6 +34,7 @@ demand). A replication whose `ED_cap` is infeasible is reported and gets no Base
 | `run_old_layout.py` | Base-case trade-off figure in the old Part 1 layout (replication 1): worst-case and best-case curves, one patient at a time (k = 0, 1, 2, …) plus the point at `ED_cap` |
 | `run_capacity_check.py` | Capacity check: worst-case curve at 14–30 total lines (replication 1) with the inflection point |
 | `run_eur_table.py` | E_UR (patients who arrived regular and are urgent at delivery) along the capacity-check curves |
+| `run_fairness_check.py` | ND = 63 capacity check with E_UR ≤ δ on PatientAware (14 and 18 lines) |
 | `run_maxrisk_test.py` | Quick test: Baseline min and max E_D at 1,000 per year |
 | `run_tie_examples.py` | Concrete examples of equal-cost plans |
 | `requirements.txt` | Python packages |
@@ -305,6 +306,30 @@ caffeinate -is python run_eur_table.py --nd 63 --totals 14 18 --resolve --worker
 
 ```bash
 open results/capacity_check_nd63/eur_table.csv
+```
+
+### Fairness check: E_UR ≤ δ at ND = 63 days (`run_fairness_check.py`)
+
+The ND = 63 capacity check (14 and 18 lines, replication 1, worst case) with one more constraint on PatientAware:
+E_UR ≤ δ (E_UR = sum over regular patients of π[R, TRT, U], in the model). The Baseline is unchanged and reused. δ: two
+whole numbers per capacity level, ⌈Baseline E_UR⌉ + 1 and ⌈Baseline E_UR⌉ (given with `--deltas`, or computed from the
+Baseline E_UR when it is recorded). Per level: the lowest E_UR the capacity allows (min E_UR, capacity only); per δ: the
+floor (min E_D with E_UR ≤ δ) and PatientAware (min cost s.t. E_D ≤ ε and E_UR ≤ δ; then max E_D at that cost) at
+ε = top − k while ε ≥ the floor, plus the floor point. A δ below the lowest E_UR, or infeasible at k = 0, is reported and
+skipped. Inflection point = the last k with no extra cost. Outputs in `results/fairness_check/`: `table.csv` (per level
+and δ), `points.csv` (ε, E_D, E_UR, total cost, turnaround of urgent and regular patients), `checks.csv`,
+`fig_fairness_check.png` (300 dpi) and `.pdf` (one panel per level, title "ND = 63 days").
+
+```bash
+caffeinate -is python run_fairness_check.py --deltas 14:30,29 18:27,26 --workers 4 --threads 1
+```
+
+```bash
+open results/fairness_check/fig_fairness_check.png
+```
+
+```bash
+open results/fairness_check/table.csv
 ```
 
 ## MaxRisk test, holding cost in the objective (`run_maxrisk_test.py`)
