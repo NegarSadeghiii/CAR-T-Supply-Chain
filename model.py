@@ -76,17 +76,24 @@ def build_model(d, plans):
     mdl.cost = pyo.Expression(expr=sum(plans[k]["cost"] * mdl.X[k] for k in plans))
     mdl.ED = pyo.Expression(expr=sum(plans[k]["riskD"] * mdl.X[k] for k in plans))
     mdl.EU = pyo.Expression(expr=sum(plans[k]["riskU"] * mdl.X[k] for k in plans))
+    # E_UR: expected patients who arrived regular and are urgent (not ineligible) at delivery, sum of pi[R, TRT, U]
+    mdl.EUR = pyo.Expression(expr=sum(plans[k]["riskU"] * mdl.X[k] for k in plans if d["G"][k[0]] == "R"))
     mdl.obj_cost = pyo.Objective(expr=mdl.cost, sense=pyo.minimize)
     mdl.obj_ED = pyo.Objective(expr=mdl.ED, sense=pyo.minimize)
     mdl.obj_ED.deactivate()
     mdl.obj_EDmax = pyo.Objective(expr=mdl.ED, sense=pyo.maximize)       # worst-case tie-break
     mdl.obj_EDmax.deactivate()
+    mdl.obj_EUR = pyo.Objective(expr=mdl.EUR, sense=pyo.minimize)        # lowest E_UR the capacity allows
+    mdl.obj_EUR.deactivate()
     mdl.cost_cap_rhs = pyo.Param(mutable=True, initialize=0.0)
     mdl.cost_cap = pyo.Constraint(expr=mdl.cost <= mdl.cost_cap_rhs)
     mdl.cost_cap.deactivate()
     mdl.eps = pyo.Param(mutable=True, initialize=0.0)
     mdl.ED_cap = pyo.Constraint(expr=mdl.ED <= mdl.eps + EPS_TOL)
     mdl.ED_cap.deactivate()
+    mdl.delta = pyo.Param(mutable=True, initialize=0.0)
+    mdl.EUR_cap = pyo.Constraint(expr=mdl.EUR <= mdl.delta + EPS_TOL)     # E_UR <= delta (off unless a solve sets it)
+    mdl.EUR_cap.deactivate()
     return mdl
 
 
@@ -119,14 +126,15 @@ def new_solver(name, time_limit, threads=1):
     return opt
 
 
-def solve(opt, mdl, objective="cost", cost_cap=None, eps=None):
-    """objective: name of an objective component obj_<name> on mdl ('cost', 'ED', 'EDmax');
-    all other objectives are switched off. cost_cap / eps switch the side constraints on (None = off)."""
+def solve(opt, mdl, objective="cost", cost_cap=None, eps=None, eur_cap=None):
+    """objective: name of an objective component obj_<name> on mdl ('cost', 'ED', 'EDmax', 'EUR');
+    all other objectives are switched off. cost_cap / eps / eur_cap switch the side constraints on (None = off)."""
     from pyomo.contrib.appsi.base import TerminationCondition as TC
     for o in mdl.component_objects(pyo.Objective):
         o.deactivate()
     getattr(mdl, "obj_" + objective).activate()
-    for con, par, val in ((mdl.cost_cap, mdl.cost_cap_rhs, cost_cap), (mdl.ED_cap, mdl.eps, eps)):
+    for con, par, val in ((mdl.cost_cap, mdl.cost_cap_rhs, cost_cap), (mdl.ED_cap, mdl.eps, eps),
+                          (mdl.EUR_cap, mdl.delta, eur_cap)):
         if val is None:
             con.deactivate()
         else:
